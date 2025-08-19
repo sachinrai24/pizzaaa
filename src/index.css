@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+:root {
+  --primary: #625799;
+  --Soft: #5f4b8b;
+  --button-hover: #ffa726;
+  --gold-yellow: #ffb300;
+  --dark-bg: #1e1b38;
+  --light-text: #c3c3d3;
+  --border-light: #c3c3d3;
+  --border-dark: #2e2e2e;
+  /* --text-black: #000; */
+  --white: #f5f5f5;
+}
+
+/* Text color */
+.text-primary {
+  color: var(--white);
+}
+.b-color {
+  border-color: var(--button-hover);
+}
+.Highlights {
+  color: var(--button-hover);
+}
+.button-bg {
+  background-color: var(--button-hover);
+}
+.text-light {
+  color: var(--light-text);
+}
+.text-black {
+  color: var(--text-black);
+}
+
+/* Background */
+.bg-primary {
+  background-color: var(--primary);
+}
+.bg-dark {
+  background-color: var(--dark-bg);
+}
+.bg-transparent {
+  background-color: transparent;
+}
+
+/* Border */
+.border-dark {
+  border-color: var(--border-dark);
+}
+.border-light {
+  border-color: var(--border-light);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1b38; /* track color */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #5f4b8b; /* thumb color */
+  border-radius: 9999px;
+  border: 2px solid #1e1b38;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #5f4b8b #1e1b38;
+}
+
+/* Base slides (dimmed, smaller) */
+.custom-swiper .swiper-slide {
+  transition: all 0.4s ease;
+  opacity: 0.2;
+  scale: 0.6;
+}
+
+/* Active slide in center */
+.custom-swiper .swiper-slide-active {
+  flex: 0 0 70% !important;
+  opacity: 1;
+  scale: 1;
+  z-index: 10;
+}
+
+/* Previous + Next */
+.custom-swiper .swiper-slide-prev,
+.custom-swiper .swiper-slide-next {
+  flex: 0 0 15% !important;
+  opacity: 0.8;
+  scale: 0.8;
+  z-index: 5;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+
+/* Tablets (≤1024px) */
+@media (max-width: 1024px) {
+  .custom-swiper .swiper-slide-active {
+    flex: 0 0 80% !important;
+  }
+  .custom-swiper .swiper-slide-prev,
+  .custom-swiper .swiper-slide-next {
+    flex: 0 0 10% !important;
+  }
+}
+
+/* Mobiles (≤768px) */
+@media (max-width: 768px) {
+  .custom-swiper .swiper-slide-active {
+    flex: 0 0 65% !important;
+  }
+  .custom-swiper .swiper-slide-prev,
+  .custom-swiper .swiper-slide-next {
+    flex: 0 0 15% !important;
+  }
+}
+
+/* Small phones (≤480px) */
+@media (max-width: 480px) {
+  .custom-swiper .swiper-slide-active {
+    flex: 0 0 70% !important;
+  }
+  .custom-swiper .swiper-slide-prev,
+  .custom-swiper .swiper-slide-next {
+    flex: 0 0 5% !important;
+    scale: 0.7;
+  }
+}
