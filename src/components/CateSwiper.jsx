@@ -66,10 +66,10 @@ const CateSwiper = () => {
     prevEl: ".swiper-button-prev",
   }}
   breakpoints={{
-    320: { slidesPerView: 4, spaceBetween: 12, loop: slides.length > 4 },
-    480: { slidesPerView: 6, spaceBetween: 15, loop: slides.length > 6 },
-    768: { slidesPerView: 8, spaceBetween: 18, loop: slides.length > 8 },
-    1024: { slidesPerView: 8, spaceBetween: 20, loop: slides.length > 8 },
+    320: { slidesPerView: 3, spaceBetween: 12, loop: slides.length > 4 },
+    480: { slidesPerView: 4, spaceBetween: 15, loop: slides.length > 6 },
+    768: { slidesPerView: 5, spaceBetween: 18, loop: slides.length > 8 },
+    1024: { slidesPerView: 5, spaceBetween: 20, loop: slides.length > 8 },
     1280: { slidesPerView: 8, spaceBetween: 24, loop: slides.length > 8 },
   }}
 >
