@@ -1,10 +1,24 @@
-import React from 'react'
-import { Homepage } from '../layouts/Homepage'
 
+import { MainLayout } from '../layouts/MainLayout';
+import SearchBar from '../layouts/SearchBar';
+import CateSwiper from '../components/CateSwiper';
+import ProductList from '../components/Product';
+import CustomSwiper from '../layouts/Swiper';
+import SpecialOffers from '../layouts/Offers';
 const Home = () => {
   return (
-    <Homepage/>
-  )
-}
+    <MainLayout
+      content={
+        <>
+          <SearchBar />
+          <CustomSwiper/>
+          <CateSwiper />
+          <ProductList />
+          <SpecialOffers/>
+        </>
+      }
+    />
+  );
+};
 
-export default Home
+export default Home;

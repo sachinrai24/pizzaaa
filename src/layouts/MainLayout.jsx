@@ -6,8 +6,9 @@ import Swiper from "./Swiper";
 import SearchBar from "./SearchBar";
 import CateSwiper from "../components/CateSwiper";
 import ProductList from "../components/Product";
+import Footer from "./Footer";
 
-export const Homepage = () => {
+export const MainLayout = ({ content }) => {
   const [collapsed, setCollapsed] = useState(false);
 
   // 👇 detect screen size once on mount
@@ -67,26 +68,11 @@ export const Homepage = () => {
         className={`flex-1 min-h-screen w-full overflow-y-auto transition-all duration-500
           ${collapsed ? "md:ml-40 lg:ml-40" : "md:ml-64 lg:ml-72"}`}
       >
-        
         <Header />
         <div className="lg:mx-4 mx-2 mt-2 sm:mx-6 my-8">
-          <SearchBar />
-          <Swiper />
-          <CateSwiper/>
-          <ProductList/>
-          <div className="bg-white/20 backdrop-blur-xl rounded-2xl border border-[#5F4B8B]/20 p-6 sm:p-8 shadow-xl">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F5] mb-2">
-              Welcome back, Robert!
-            </h1>
-            <p className="text-[#B8B2FF] mb-6 text-sm sm:text-base">
-              Here's what's happening with your orders today
-            </p>
-
-            <button className="w-full sm:w-auto px-6 sm:px-8 py-3 bg-gradient-to-r from-[#FFA726] to-[#FFB300] rounded-lg text-[#1E1B38] font-bold hover:shadow-lg transition-all">
-              Place New Order
-            </button>
-          </div>
+          {content}
         </div>
+        <Footer />
       </main>
     </div>
   );

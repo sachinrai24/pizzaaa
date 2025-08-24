@@ -98,7 +98,7 @@ function FilterContent({ mobile, onChange }) {
   }, [min, max, selectedCategories, selectedRating, selectedSort, onChange]);
 
   return (
-    <div className={`p-4 space-y-6 ${mobile ? "max-h-[70vh] overflow-y-auto" : ""}`}>
+    <div className={`p-4 space-y-6 ${mobile ? "max-h-[70vh] overflow-y-auto" : " overflow-y-auto"}`}>
       {/* Categories */}
       <div className="bg-white/5 rounded-xl p-4">
         <button 
@@ -280,10 +280,10 @@ export default function FilterSidebar({ open, setOpen }) {
 
       {/* Desktop Sidebar */}
       <div
-        className={`hidden lg:block fixed top-0 right-0 h-full w-80 
+        className={`hidden lg:block fixed top-0 right-0 h-full w-100 
           bg-gradient-to-br from-[#2a255f] to-[#1c1838] 
           shadow-2xl transform transition-transform duration-300 z-50 
-          ${open ? "translate-x-0" : "translate-x-full"} border-l border-white/10`}
+          ${open ? "translate-x-0" : "translate-x-full"} border-l border-white/10 overflow-y-auto`}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
           <div className="flex items-center gap-3">
