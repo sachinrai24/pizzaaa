@@ -1,43 +1,37 @@
-
 import {
   Bell,
-  ChevronLeftIcon,
   CirclePercent,
   CircleUserRound,
   Home,
-  User,
+  Settings,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-const Sidebar = ({ collapsed }) => {
 
-  const [active, setActive] = useState(0);
+const Sidebar = ({ collapsed }) => {
   const menuItems = [
-    {
-      name: "Home",
-      icon: <Home />,
-    },
+    { name: "Home", icon: <Home /> },
     { name: "Offers", icon: <CirclePercent /> },
     { name: "Notification", icon: <Bell /> },
     { name: "Profile", icon: <CircleUserRound /> },
   ];
-  const [indicatorPos, setIndicatorPos] = useState({ left: 0, width: 0 });
-  const itemRefs = useRef([]);
+
+  const [activeItem, setActiveItem] = useState(menuItems[0]?.name || "");
+  const icons = [Home, CirclePercent, Bell, CircleUserRound, Settings];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [positionX, setPositionX] = useState(0);
+  const itemsRef = useRef([]);
 
   useEffect(() => {
-    if (itemRefs.current[active]) {
-      const el = itemRefs.current[active];
-      setIndicatorPos({
-        left: el.offsetLeft,
-        width: el.offsetWidth,
-      });
+    if (itemsRef.current[activeIndex]) {
+      setPositionX(itemsRef.current[activeIndex].offsetLeft);
     }
-  }, [active]);
-  const [activeItem, setActiveItem] = useState(menuItems[0]?.name || "");
+  }, [activeIndex]);
+
   return (
     <>
       {/* DESKTOP SIDEBAR */}
       <div
-        className={`hidden fixed lg:flex h-screen flex-col overflow-y-auto 
+        className={`hidden md:flex h-screen flex-col overflow-y-auto 
           ${collapsed ? "w-40" : "w-72"} 
           bg-[#1E1B38]/90 backdrop-blur-lg border-r border-[#5F4B8B]/30 
           rounded-tr-2xl transition-all duration-300`}
@@ -50,7 +44,7 @@ const Sidebar = ({ collapsed }) => {
             </h1>
           </div>
         </div>
-         <hr className="w-full border-gray-700" />
+        <hr className="w-full border-gray-700" />
 
         {/* Content */}
         <div className="flex-1 flex flex-col p-4 justify-center">
@@ -83,11 +77,7 @@ const Sidebar = ({ collapsed }) => {
                 {menuItems.map((item, index) => (
                   <li key={index}>
                     <button
-                      onClick={() =>
-                        item.subItems
-                          ? toggleDropdown(item.name)
-                          : setActiveItem(item.name)
-                      }
+                      onClick={() => setActiveItem(item.name)}
                       className={`w-full flex items-center rounded-lg px-3 py-2 transition-all
                         ${
                           activeItem === item.name
@@ -114,13 +104,6 @@ const Sidebar = ({ collapsed }) => {
                         </span>
                         {!collapsed && item.name}
                       </span>
-                      {!collapsed && item.subItems && (
-                        <ChevronLeftIcon
-                          className={`ml-2 transform transition-transform duration-300 ${
-                            openDropdown === item.name ? "rotate-180" : ""
-                          }`}
-                        />
-                      )}
                     </button>
                   </li>
                 ))}
@@ -140,75 +123,89 @@ const Sidebar = ({ collapsed }) => {
       </div>
 
       {/* MOBILE BOTTOM NAV */}
-      <div
-        className="fixed bottom-0 left-0 right-0
-  bg-[#1E1B38]/30 backdrop-blur-lg h-21
-  flex justify-around py-3 lg:hidden z-50  px-4 md:px-8"
-      >
-        <ul className="flex w-full justify-between relative">
-          {/* Floating Indicator */}
-          <span
-            className="absolute -top-7 w-[60px] h-[60px] rounded-full border-[6px] border-[#1E1B38] shadow-lg shadow-gray-800  bg-[#FFA726]
-        duration-500 transition-all flex items-center justify-center text-white text-2xl"
-            style={{
-              left:
-                (indicatorPos.left || 0) + (indicatorPos.width || 0) / 2 - 30, // ✅ fallback to 0
-            }}
-          >
-            {menuItems[active]?.icon}
-            <span
-              className="w-6 h-4 bg-transparent absolute top-[40%] -left-[32px] rounded-tr-[11px]"
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] md:hidden">
+        <nav
+          className="relative text-black"
+          style={{
+            "--w-h-item": "70px",
+          }}
+        >
+          {/* Nav Items */}
+          <ul className="grid grid-cols-5 [grid-template-rows:var(--w-h-item)] justify-between m-0 p-0">
+            {icons.map((Icon, index) => (
+              <li
+                key={index}
+                ref={(el) => (itemsRef.current[index] = el)}
+                onClick={() => setActiveIndex(index)}
+                className={`flex justify-center items-center text-xl transition-all duration-300 cursor-pointer ${
+                  activeIndex === index
+                    ? "-translate-y-2 text-transparent"
+                    : "text-[#fffff]"
+                }`}
+              >
+                <Icon size={24} strokeWidth={2} />
+              </li>
+            ))}
+          </ul>
+
+          {/* Effect Background */}
+          <div className="absolute left-0 bottom-0 w-full h-[calc(var(--w-h-item)+10px)] -z-10 overflow-hidden">
+            {/* Left Side */}
+            <div
+              className="absolute left-0 bottom-0 h-[var(--w-h-item)] 
+        bg-[#1e1b3880] backdrop-blur-md rounded-tr-[30px] 
+        transition-all duration-500 ease-in-out border-t border-white/20"
               style={{
-                boxShadow: `
-      1px -10px 0 #1E1B38,   /* main cutout */
-      5px -12px 5px rgba(0,0,0,0.25) /* depth shadow */
-    `,
+                width: `calc(${positionX}px - 10px)`,
               }}
             />
 
-            <span
-              className="w-6 h-4 bg-transparent absolute top-[40%] -right-[32px] rounded-tl-[11px]"
+            {/* Right Side */}
+            <div
+              className="absolute bottom-0 right-0 h-[var(--w-h-item)] 
+        bg-[#1e1b3880] backdrop-blur-md rounded-tl-[30px] 
+        transition-all duration-500 ease-in-out border-t border-white/20"
               style={{
-                boxShadow: `
-      -1px -10px 0 #1E1B38,   /* first cutout */
-      -5px -12px 5px rgba(0,0,0,0.2) /* extra shadow for depth */
-    `,
+                width: `calc(100% - ${positionX}px - var(--w-h-item) - 10px)`,
               }}
             />
-          </span>
 
-          {/* Menu Items */}
-          {menuItems.map((menu, i) => (
-            <li
-              key={menu.name + i} // ✅ unique key
-              ref={(el) => (itemRefs.current[i] = el)}
-              className="relative w-[60px] h-[60px] flex flex-col justify-center text-center items-center cursor-pointer"
-              onClick={() => setActive(i)}
+            {/* Moving Circle */}
+            <div
+              className="absolute bg-[#1e1b3880] backdrop-blur-lg 
+        rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.4)] 
+        transition-transform duration-500 ease-in-out flex justify-center items-center 
+        border border-white/20"
+              style={{
+                transform: `translateX(${positionX}px)`,
+                height: "var(--w-h-item)",
+                width: "var(--w-h-item)",
+              }}
             >
-              {/* Icon */}
-              <span
-                className={`text-xl transition-all duration-500 ${
-                  active === i
-                    ? "text-white scale-125 opacity-0"
-                    : "text-white/70 scale-100 opacity-100"
-                }`}
-              >
-                {menu.icon}
-              </span>
+              {/* Active Icon inside circle */}
+              {activeIndex !== null &&
+                (() => {
+                  const ActiveIcon = icons[activeIndex];
+                  return (
+                    <ActiveIcon
+                      size={28}
+                      strokeWidth={2}
+                      className="text-[#ffb300] drop-shadow-[0_0_8px_rgba(255,179,0,0.8)]"
+                    />
+                  );
+                })()}
 
-              {/* Label */}
-              <span
-                className={`absolute text-xs font-medium transition-all mt-2 duration-500 ${
-                  active === i
-                    ? "opacity-100 translate-y-5 text-red-700"
-                    : "opacity-0 translate-y-8"
-                }`}
-              >
-                {menu.name}
-              </span>
-            </li>
-          ))}
-        </ul>
+              {/* Bottom Shadow Effect */}
+              <div
+                className="absolute left-[-10px] right-[-10px] bottom-[-10px] h-full rounded-full 
+          border-b border-white/20"
+                style={{
+                  boxShadow: "0 50px 0 30px rgba(30,27,56,0.5)",
+                }}
+              />
+            </div>
+          </div>
+        </nav>
       </div>
     </>
   );

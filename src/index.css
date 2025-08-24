@@ -77,7 +77,6 @@
 /* Base slides (dimmed, smaller) */
 .custom-swiper .swiper-slide {
   transition: all 0.4s ease;
-  opacity: 0.2;
   scale: 0.6;
 }
 
@@ -114,22 +113,22 @@
 /* Mobiles (≤768px) */
 @media (max-width: 768px) {
   .custom-swiper .swiper-slide-active {
-    flex: 0 0 65% !important;
+    flex: 0 0 70% !important;
   }
   .custom-swiper .swiper-slide-prev,
   .custom-swiper .swiper-slide-next {
-    flex: 0 0 15% !important;
+    flex: none !important;
   }
 }
 
 /* Small phones (≤480px) */
 @media (max-width: 480px) {
   .custom-swiper .swiper-slide-active {
-    flex: 0 0 70% !important;
+    flex: 0 0 100% !important;
   }
   .custom-swiper .swiper-slide-prev,
   .custom-swiper .swiper-slide-next {
-    flex: 0 0 5% !important;
+    flex: none !important;
     scale: 0.7;
   }
 }

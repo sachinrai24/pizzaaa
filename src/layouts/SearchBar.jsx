@@ -1,40 +1,54 @@
+import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
+import FilterSidebar from "../components/Fillter";
 
 export default function SearchBar() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <div className="w-[90%] mx-auto mb-8">
-      <div className="w-full mx-auto px-4 bg-white/10 backdrop-blur-lg border border-white/20 p-5 rounded-2xl">
-        <div className="flex items-center gap-2">
-          {/* Input with search button inside */}
-          <div className="w-full relative">
-            <input
-              type="text"
-              placeholder="Search"
-              className="w-full bg-white/5 border border-white/20 
-                         px-4 pr-12 py-3 text-white placeholder-gray-400 
-                         rounded-xl focus:outline-none focus:ring-2 
-                         focus:ring-[#5A4FCF]/60 shadow-inner"
-            />
+    <>
+      {/* 🔍 Search Bar */}
+      <div className="lg:w-[90%] mx-auto mb-8">
+        <div className="w-full mx-auto lg:px-4 bg-white/10 backdrop-blur-xl border border-white/20 lg:p-5 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.3)]">
+          <div className="flex items-center gap-3 w-full">
+            <div className="relative w-full flex items-center lg:gap-2">
+              {/* Search Icon */}
+              <Search
+                size={20}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300"
+              />
 
-            {/* Search Button (centered vertically) */}
-            <button
-              className="absolute inset-y-0 right-3 flex items-center justify-center 
-                         p-2 rounded-lg text-white hover:bg-white/10 transition"
-            >
-              <Search size={20} />
-            </button>
+              {/* Input */}
+              <input
+                type="text"
+                placeholder="Search anything..."
+                className="w-full bg-white/5 border border-white/20 
+                     pl-10 pr-12 py-3 text-white placeholder-gray-400 
+                     rounded-xl focus:outline-none focus:ring-2 
+                     focus:ring-[#5A4FCF]/70 focus:border-[#5A4FCF]/50 
+                     transition-all duration-300 shadow-inner"
+              />
+
+              {/* Filter Button */}
+              <button
+                onClick={() => setOpen(true)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 
+                     flex items-center justify-center
+                     bg-gradient-to-r from-[#5A4FCF] to-[#6B60E0] 
+                     text-white rounded-lg shadow-md transition-all duration-300
+                     w-9 h-9 
+                     lg:static lg:translate-y-0 lg:w-auto lg:h-auto lg:px-5 lg:py-2"
+              >
+                <SlidersHorizontal size={18} />
+                <span className="hidden lg:block lg:ml-2 text-sm">Filters</span>
+              </button>
+            </div>
           </div>
-
-          {/* Filter Button */}
-          <button
-            className="flex items-center gap-2 bg-[#5A4FCF]/80 text-white 
-                       px-4 py-2 rounded-xl hover:bg-[#6B60E0] transition"
-          >
-            <SlidersHorizontal size={18} />
-            Filters
-          </button>
         </div>
       </div>
-    </div>
+
+      {/* Sidebar Component */}
+      <FilterSidebar open={open} setOpen={setOpen} />
+    </>
   );
 }

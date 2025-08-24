@@ -5,9 +5,8 @@ import Signup from "../pages/Signup";
 import Otp from "../pages/Otp";
 import SignIn from "../pages/SignIn";
 import ForgotPassword from "../pages/ForgetPassword";
-import BottomNavigation from "../pages/navigation";
 import Home from "../pages/Home";
-import BottomNav from "../components/BottomNav";
+import CateSwiper from "../components/CateSwiper";
 
 const Router = () => {
   return (
@@ -18,7 +17,7 @@ const Router = () => {
       <Route path="/verify-otp" element={<Otp />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/home" element={<Home/>}/>
-      <Route path="/nav" element={<BottomNav/>}/>
+      <Route path="/Cate" element={<CateSwiper/>}/>
     </Routes>
   );
 };

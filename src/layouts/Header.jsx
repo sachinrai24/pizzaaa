@@ -67,8 +67,8 @@ const Header = () => {
             </div>
           </div>
         </div>
+      <hr className="w-full border-gray-700 mt-[1px]" />
       </header>
-      <hr className="w-full border-gray-700 mt-[1px] hidden lg:block" />
     </>
   );
 };
