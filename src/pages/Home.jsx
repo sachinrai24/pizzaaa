@@ -17,6 +17,7 @@ const Home = () => {
           <SpecialOffers/>
         </>
       }
+      footer={true}
     />
   );
 };

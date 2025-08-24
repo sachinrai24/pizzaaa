@@ -6,7 +6,7 @@ import Otp from "../pages/Otp";
 import SignIn from "../pages/SignIn";
 import ForgotPassword from "../pages/ForgetPassword";
 import Home from "../pages/Home";
-import CateSwiper from "../components/CateSwiper";
+import Product from "../pages/Product";
 
 const Router = () => {
   return (
@@ -17,7 +17,7 @@ const Router = () => {
       <Route path="/verify-otp" element={<Otp />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/home" element={<Home/>}/>
-      <Route path="/Cate" element={<CateSwiper/>}/>
+      <Route path="/Product/details" element={<Product/>}/>
     </Routes>
   );
 };

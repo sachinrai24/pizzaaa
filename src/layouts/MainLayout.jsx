@@ -8,7 +8,7 @@ import CateSwiper from "../components/CateSwiper";
 import ProductList from "../components/Product";
 import Footer from "./Footer";
 
-export const MainLayout = ({ content }) => {
+export const MainLayout = ({ content,footer }) => {
   const [collapsed, setCollapsed] = useState(false);
 
   // 👇 detect screen size once on mount
@@ -72,7 +72,9 @@ export const MainLayout = ({ content }) => {
         <div className="lg:mx-4 mx-2 mt-2 sm:mx-6 my-8">
           {content}
         </div>
-        <Footer />
+        {footer &&
+        <Footer />}
+        
       </main>
     </div>
   );
