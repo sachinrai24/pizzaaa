@@ -135,10 +135,10 @@ function ProductDetail() {
 
       <div className="container mx-auto px-4 pb-20 flex flex-row-reverse">
         {/* Product Image */}
-        <div className="relative w-[50%] h-screen overflow-hidden">
+        <div className="relative w-full h-screen overflow-hidden">
           {/* ROTATING CIRCLE */}
           <div
-            className="z-50 absolute lg:-right-[220%] md:-right-[200%] md:w-[70%] -top-[50%] -right-[120%] w-[700px] h-[1200px] rounded-full transition-transform duration-700 ease-in-out"
+            className="absolute -top-[50%] -right-[80%] w-[700px] h-[1200px] rounded-full transition-transform duration-700 ease-in-out"
             style={{ transform: `rotate(${rotate}deg)` }}
           >
             {slides.map((slide, i) => (
@@ -150,7 +150,7 @@ function ProductDetail() {
                 <img
                   src={slide.img}
                   alt={slide.title}
-                  className={` rounded-full object-cover transition-all duration-700 ${
+                  className={`w-80 h-80 rounded-full object-cover transition-all duration-700 ${
                     active === i
                       ? "scale-125 shadow-2xl ring-4 ring-orange-500"
                       : "opacity-70"
