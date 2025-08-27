@@ -21,7 +21,8 @@ const Router = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/home" element={<Home/>}/>
       <Route path="/Product/details" element={<Product/>}/>
-      <Route path="/orders" element={<ToppingsCard/>}/>
+      <Route path="/cart" element={<CartPage/>}/>
+      <Route path="/orders" element={<Orders/>}/>
     </Routes>
   );
 };
