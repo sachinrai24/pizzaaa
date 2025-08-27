@@ -132,3 +132,51 @@
     scale: 0.7;
   }
 }
+
+/* Small phones */
+@media (min-width: 320px) and (max-width: 374px) {
+  .custome-postion {
+    left: 40% !important;
+    top: -26%;
+  }
+}
+
+/* iPhone 11/12/13 Mini, iPhone 6/7/8 */
+@media (min-width: 375px) and (max-width: 424px) {
+  .custome-postion {
+    left: 44% !important;
+    top: -28%;
+  }
+}
+
+/* Tablets portrait */
+@media (min-width: 425px) and (max-width: 767px) {
+  .custome-postion {
+    left: 44% !important;
+    top: -30%;
+  }
+}
+
+/* iPad 768px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .custome-postion {
+    left: 47%;
+    top: -42%;
+  }
+}
+
+/* Laptop 1024px */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .custome-postion {
+    left: 5%;
+    top: -120%;
+  }
+}
+
+/* Large screens 1440px+ */
+@media (min-width: 1440px) {
+.custome-postion {
+    left: 10%;
+    top: -125%;
+  }
+}

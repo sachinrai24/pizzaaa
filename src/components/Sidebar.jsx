@@ -123,7 +123,7 @@ const Sidebar = ({ collapsed }) => {
       </div>
 
       {/* MOBILE BOTTOM NAV */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] md:hidden">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full md:hidden">
         <nav
           className="relative text-black"
           style={{

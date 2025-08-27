@@ -16,7 +16,7 @@ const CateSwiper = () => {
       img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
     },
      {
-      title: "Pizza",
+      title: "Colddrink",
       img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
     },
      {

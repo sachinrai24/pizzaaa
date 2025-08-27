@@ -18,6 +18,8 @@ const Home = () => {
         </>
       }
       footer={true}
+      header={true}
+      sidebar={true}
     />
   );
 };

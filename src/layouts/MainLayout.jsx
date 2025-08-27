@@ -8,20 +8,17 @@ import CateSwiper from "../components/CateSwiper";
 import ProductList from "../components/Product";
 import Footer from "./Footer";
 
-export const MainLayout = ({ content,footer }) => {
+export const MainLayout = ({ content,footer,header,sidebar }) => {
   const [collapsed, setCollapsed] = useState(false);
 
   // 👇 detect screen size once on mount
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
-        // lg breakpoint → expanded by default
         setCollapsed(false);
       } else if (window.innerWidth >= 768) {
-        // md breakpoint → collapsed by default
         setCollapsed(true);
       } else {
-        // mobile (sm) → treat like collapsed (bottom nav style)
         setCollapsed(false);
       }
     };
@@ -34,7 +31,8 @@ export const MainLayout = ({ content,footer }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#232047] to-[#151329] flex">
       {/* Sidebar Wrapper */}
-      <div
+     { sidebar &&
+      (<div
         className={`
           fixed z-40 bottom-0 left-0 h-21 md:h-screen w-full
           lg:top-0 lg:bottom-0
@@ -61,20 +59,20 @@ export const MainLayout = ({ content,footer }) => {
         >
           <Sidebar collapsed={collapsed} />
         </div>
-      </div>
-
+      </div>)
+}
       {/* Main Content */}
       <main
         className={`flex-1 min-h-screen w-full overflow-y-auto transition-all duration-500
           ${collapsed ? "md:ml-40 lg:ml-40" : "md:ml-64 lg:ml-72"}`}
       >
-        <Header />
+        {header && 
+        <Header />}
         <div className="lg:mx-4 mx-2 mt-2 sm:mx-6 my-8">
           {content}
         </div>
         {footer &&
         <Footer />}
-        
       </main>
     </div>
   );

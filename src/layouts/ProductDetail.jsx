@@ -7,12 +7,13 @@ import {
   Minus,
   Heart,
   Share2,
-  ChevronLeft,
   Utensils,
   AlertCircle,
   X,
+  Slash,
 } from "lucide-react";
 import ReviewSection from "../components/Review";
+import ProductList from "../components/Product";
 
 function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
@@ -28,17 +29,17 @@ function ProductDetail() {
     },
     {
       title: "PRODUCT NAME 2",
-      img: Img,
+      img: "https://static.vecteezy.com/system/resources/thumbnails/023/778/455/small/ai-generative-ai-generated-realistic-illustration-of-tasty-italian-pizza-family-dinner-graphic-art-photo.jpg",
       desc: "Dolor sit amet consectetur adipisicing elit...",
     },
     {
       title: "PRODUCT NAME 3",
-      img: Img,
+      img: "https://static.vecteezy.com/system/resources/thumbnails/023/809/530/small/a-flying-burger-with-all-the-layers-ai-generative-free-photo.jpg",
       desc: "Expedita cum nemo aspernatur expedita ea officia asperiores...",
     },
     {
       title: "PRODUCT NAME 4",
-      img: Img,
+      img: "https://img.freepik.com/premium-photo/pizza-margherita-with-tomato-basil-isolated-white-background_77835-6287.jpg",
       desc: "Possimus perspiciatis debitis aliquam cum nemo aspernatur...",
     },
   ];
@@ -109,10 +110,8 @@ function ProductDetail() {
   return (
     <div className="min-h-screen text-white overflow-hidden">
       {/* Navigation */}
-      <nav className="sticky top-0 z-10 bg-gradient-to-b from-[#1E1B38] to-[#1E1B38]/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between">
-        <button className="flex items-center text-gray-300 hover:text-white transition-colors p-2">
-          <ChevronLeft size={20} className="mr-1" />
-        </button>
+      <nav className=" md:hidden sticky top-0 z-30 bg-gradient-to-b from-[#1E1B38] to-[#1E1B38]/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between">
+        <div></div>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setIsFavorite(!isFavorite)}
@@ -133,27 +132,25 @@ function ProductDetail() {
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 pb-20 flex flex-row-reverse">
+      <div className="container mx-auto pb-3 flex-col md:flex-row-reverse relative">
         {/* Product Image */}
-        <div className="relative w-full h-screen overflow-hidden">
+        <div className="w-full overflow-hidden flex justify-center">
           {/* ROTATING CIRCLE */}
           <div
-            className="absolute -top-[50%] -right-[80%] w-[700px] h-[1200px] rounded-full transition-transform duration-700 ease-in-out"
+            className="absolute custome-postion -top-[20%] w-[700px] h-[700px] md:h-[900px] md:w-[900px] lg:h-[1200px] rounded-full transition-transform duration-700 ease-in-out"
             style={{ transform: `rotate(${rotate}deg)` }}
           >
             {slides.map((slide, i) => (
               <div
                 key={i}
-                className="absolute w-full h-full flex justify-center items-start"
+                className="absolute w-full h-full flex justify-center items-start z-10"
                 style={{ transform: `rotate(${i * rotateAdd}deg)` }}
               >
                 <img
                   src={slide.img}
                   alt={slide.title}
-                  className={`w-80 h-80 rounded-full object-cover transition-all duration-700 ${
-                    active === i
-                      ? "scale-125 shadow-2xl ring-4 ring-orange-500"
-                      : "opacity-70"
+                  className={`lg:rotate-180 w-60 h-60 md:w-70 md:h-70 lg:w-80 lg:h-80 rounded-full object-cover transition-all duration-700 rotate-90 ${
+                    active === i ? "" : ""
                   }`}
                 />
               </div>
@@ -162,69 +159,202 @@ function ProductDetail() {
         </div>
 
         {/* Product Details */}
-        <div className="space-y-6">
-          <div className="px-2">
-            <span className="text-orange-400 font-medium text-sm">
-              {product.category}
-            </span>
-            <h1 className="text-2xl font-bold mt-1 mb-2">{product.name}</h1>
-
-            <div className="flex items-center space-x-3 mb-4">
-              <div className="flex items-center">
-                <div className="flex mr-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      className={
-                        i < Math.floor(product.rating)
-                          ? "text-yellow-400 fill-current"
-                          : "text-gray-400"
-                      }
-                    />
-                  ))}
-                </div>
-                <span className="text-xs text-gray-300 ml-1">
-                  {product.rating} ({product.reviewCount})
+        <div className="space-y-6 relative z-20">
+          <div className="px-4 pt-4">
+            <div className="flex flex-col gap-5 lg:gap-11">
+              {/* Category + Name */}
+              <div>
+                <span className="inline-block bg-orange-500/10 text-orange-400 font-medium text-xs px-3 py-1 rounded-full">
+                  {product.category}
                 </span>
+                <h1 className="text-2xl font-bold mt-2 mb-3 text-white">
+                  {product.name}
+                </h1>
+
+                {/* Rating */}
+                <div className="flex items-center space-x-2 mb-2">
+                  <div className="flex">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        size={16}
+                        className={
+                          i < Math.floor(product.rating)
+                            ? "text-yellow-400 fill-current"
+                            : "text-gray-500"
+                        }
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm text-gray-300">
+                    {product.rating} / 5
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center text-xs text-gray-300">
-                <Clock size={14} className="mr-1 text-orange-400" />
-                {product.preparationTime}
+
+              {/* Price */}
+              <div className="text-3xl font-extrabold text-orange-400">
+               <sub className="text-primary">$</sub>{product.sizes.find((s) => s.id === selectedSize)
+                          ?.price ?? ""}
+              </div>
+
+              {/* Slice Info */}
+              <div className="">
+                <div className="">
+                  <span className="text-gray-300 font-semibold text-[12px]">
+                    Diameter / Portion
+                  </span>
+                  <div className="text-orange-400 font-semibold text-2xl">
+                    <div className="flex items-center gap-2">
+                      {/* Diameter */}
+                      <span>
+                        {product.sizes.find((s) => s.id === selectedSize)
+                          ?.inches ?? ""}
+                      </span>
+
+                      {/* Slash icon */}
+                      <Slash size={14} className="-rotate-20 text-gray-400" />
+
+                      {/* Slices */}
+                      <span>
+                        {selectedSize === "small"
+                          ? 4
+                          : selectedSize === "medium"
+                          ? 6
+                          : selectedSize === "large"
+                          ? 8
+                          : "-"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          {/* <p className="text-gray-300 text-sm leading-relaxed">
+
+
+          {/* Size Selection */}
+          <div className="px-4 mt-2">
+            <h3 className="font-semibold text-lg mb-3">Choose Size</h3>
+            <div className="grid grid-cols-3 gap-2">
+              {product.sizes.map((size) => (
+                <button
+                  key={size.id}
+                  onClick={() => setSelectedSize(size.id)}
+                  className={`p-3 rounded-xl border transition-all text-center ${
+                    selectedSize === size.id
+                      ? "border-orange-500 bg-orange-500/20"
+                      : "border-white/10 bg-white/5 hover:border-white/20"
+                  }`}
+                >
+                  <div className="font-medium text-sm">{size.name}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Crust Selection */}
+          <div className="px-4">
+              {/* <h3 className="font-semibold text-lg mb-3">Crust Type</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {product.crusts.map((crust) => (
+                  <button
+                    key={crust.id}
+                    onClick={() => setSelectedCrust(crust.id)}
+                    className={`p-3 rounded-xl border transition-all text-center ${
+                      selectedCrust === crust.id
+                        ? "border-orange-500 bg-orange-500/20"
+                        : "border-white/10 bg-white/5 hover:border-white/20"
+                    }`}
+                  >
+                    <div className="font-medium text-sm">{crust.name}</div>
+                    <div className="text-orange-400 font-semibold text-sm mt-2">
+                      {crust.price > 0 ? `+$${crust.price}` : "Free"}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div> */}
+
+
+
+         
+          <div className="w-full border-t">
+            <h3 className="my-2 mt-4 font-semibold text-2xl text-black">Descrption</h3>
+            <p className="text-gray-300 text-sm leading-relaxed">
               {product.description}
-            </p> */}
+            </p>
+              {/* Quantity and Add to Cart - Sticky Bottom */}
+              <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#1E1B38] to-transparent backdrop-blur-sm p-4 border-t border-white/10 md:static md:bg-none md:border-t-0 md:backdrop-blur-none">
+                <div className="max-w-md mx-auto md:max-w-full">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center space-x-3">
+                      <span className="font-semibold text-sm">Quantity</span>
+                      <div className="flex items-center space-x-2 bg-white/10 rounded-full p-1">
+                        <button
+                          onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                          className="p-1 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                        >
+                          <Minus size={16} />
+                        </button>
+                        <span className="font-semibold w-6 text-center text-sm">
+                          {quantity}
+                        </span>
+                        <button
+                          onClick={() => setQuantity(quantity + 1)}
+                          className="p-1 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                        >
+                          <Plus size={16} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-orange-400">
+                        ${totalPrice.toFixed(2)}
+                      </div>
+                    </div>
+                  </div>
 
-          {/* Tab Navigation */}
-          <div className="border-b border-white/10">
-            <div className="flex space-x-4 px-4">
-              <button
-                onClick={() => setActiveTab("details")}
-                className={`pb-3 px-1 text-sm font-medium transition-colors ${
-                  activeTab === "details"
-                    ? "text-orange-400 border-b-2 border-orange-400"
-                    : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Details
-              </button>
-              <button
-                onClick={() => setActiveTab("reviews")}
-                className={`pb-3 px-1 text-sm font-medium transition-colors ${
-                  activeTab === "reviews"
-                    ? "text-orange-400 border-b-2 border-orange-400"
-                    : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Reviews
-              </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button className="py-3 px-4 rounded-xl bg-white/10 border border-white/10 hover:bg-white/20 transition-colors font-medium text-sm">
+                      Add to Cart
+                    </button>
+                    <button className="py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 transition-all font-medium text-sm shadow-lg">
+                      Order Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {/* Tab Navigation */}
+            <div className="border-b border-white/10">
+              <div className="flex space-x-4 px-4">
+                <button
+                  onClick={() => setActiveTab("details")}
+                  className={`pb-3 px-1 text-sm font-medium transition-colors ${
+                    activeTab === "details"
+                      ? "text-orange-400 border-b-2 border-orange-400"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Details
+                </button>
+                <button
+                  onClick={() => setActiveTab("reviews")}
+                  className={`pb-3 px-1 text-sm font-medium transition-colors ${
+                    activeTab === "reviews"
+                      ? "text-orange-400 border-b-2 border-orange-400"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Reviews
+                </button>
+              </div>
             </div>
           </div>
-
-          {/* Tab Content */}
+        </div>
+      </div>
+    </div>
+    {/* Tab Content */}
           <div className="">
             {activeTab === "details" ? (
               <div className="space-y-4 px-4">
@@ -260,103 +390,16 @@ function ProductDetail() {
                 </div>
               </div>
             ) : (
+              
+              <div className="space-y-4 px-4">
               <ReviewSection />
+              </div>
             )}
           </div>
-          <div className={`${activeTab === "reviews" ? "hidden" : ""}`}>
-            {/* Size Selection */}
-            <div className="px-4">
-              <h3 className="font-semibold text-lg mb-3">Choose Size</h3>
-              <div className="grid grid-cols-3 gap-2">
-                {product.sizes.map((size) => (
-                  <button
-                    key={size.id}
-                    onClick={() => setSelectedSize(size.id)}
-                    className={`p-3 rounded-xl border transition-all text-center ${
-                      selectedSize === size.id
-                        ? "border-orange-500 bg-orange-500/20"
-                        : "border-white/10 bg-white/5 hover:border-white/20"
-                    }`}
-                  >
-                    <div className="font-medium text-sm">{size.name}</div>
-                    <div className="text-xs text-gray-300 mt-1">
-                      {size.inches}
-                    </div>
-                    <div className="text-orange-400 font-semibold text-sm mt-2">
-                      ${size.price}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
 
-            {/* Crust Selection */}
-            <div className="px-4">
-              <h3 className="font-semibold text-lg mb-3">Crust Type</h3>
-              <div className="grid grid-cols-3 gap-2">
-                {product.crusts.map((crust) => (
-                  <button
-                    key={crust.id}
-                    onClick={() => setSelectedCrust(crust.id)}
-                    className={`p-3 rounded-xl border transition-all text-center ${
-                      selectedCrust === crust.id
-                        ? "border-orange-500 bg-orange-500/20"
-                        : "border-white/10 bg-white/5 hover:border-white/20"
-                    }`}
-                  >
-                    <div className="font-medium text-sm">{crust.name}</div>
-                    <div className="text-orange-400 font-semibold text-sm mt-2">
-                      {crust.price > 0 ? `+$${crust.price}` : "Free"}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Quantity and Add to Cart - Sticky Bottom */}
-            <div className=" bg-gradient-to-t from-[#1E1B38] to-transparent backdrop-blur-sm p-4 border-t border-white/10">
-              <div className="max-w-md mx-auto">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    <span className="font-semibold text-sm">Quantity</span>
-                    <div className="flex items-center space-x-2 bg-white/10 rounded-full p-1">
-                      <button
-                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                        className="p-1 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-                      >
-                        <Minus size={16} />
-                      </button>
-                      <span className="font-semibold w-6 text-center text-sm">
-                        {quantity}
-                      </span>
-                      <button
-                        onClick={() => setQuantity(quantity + 1)}
-                        className="p-1 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-                      >
-                        <Plus size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-xl font-bold text-orange-400">
-                      ${totalPrice.toFixed(2)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button className="py-3 px-4 rounded-xl bg-white/10 border border-white/10 hover:bg-white/20 transition-colors font-medium text-sm">
-                    Add to Cart
-                  </button>
-                  <button className="py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 transition-all font-medium text-sm shadow-lg">
-                    Order Now
-                  </button>
-                </div>
-              </div>
-            </div>
+          <div className="mt-8">
+            <ProductList heading={'Most demanding'}/>
           </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -101,13 +101,13 @@ function ReviewSection() {
     });
 
   return (
-    <div className="mt-8 px-4">
+    <div className="px-4">
       {/* Review Header */}
-      <div className="mb-6">
+      <div className="">
         <h2 className="text-2xl font-bold mb-4">Customer Reviews</h2>
         
         {/* Rating Summary */}
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-3">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="text-center mb-4 md:mb-0">
               <div className="text-4xl font-bold text-orange-400">{ratingSummary.average}</div>
@@ -297,12 +297,12 @@ function ReviewSection() {
                     <span className="mx-1">•</span>
                     <Calendar size={12} className="mr-1" />
                     {review.date}
-                    {review.verified && (
+                    {/* {review.verified && (
                       <>
                         <span className="mx-1">•</span>
                         <span className="text-orange-400">Verified</span>
                       </>
-                    )}
+                    )} */}
                   </div>
                 </div>
               </div>

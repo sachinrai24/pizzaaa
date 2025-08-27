@@ -186,13 +186,15 @@ const ProductCard = ({ product }) => {
   );
 };
 
-const ProductList = () => {
+const ProductList = ({heading}) => {
   return (
     <section className="mb-5">
       <Toaster position="top-center" reverseOrder={false} />
       <div className="text-left mb-5">
         <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
-          Our Popular Pizzas
+       {heading ? heading : "Our Popular Pizzas"}
+
+
         </h2>
       </div>
 
