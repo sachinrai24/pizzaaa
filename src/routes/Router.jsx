@@ -7,9 +7,8 @@ import SignIn from "../pages/SignIn";
 import ForgotPassword from "../pages/ForgetPassword";
 import Home from "../pages/Home";
 import Product from "../pages/Product";
-import Orders from "../pages/Orders";
-import CartPage from "../components/CartPage";
-import ToppingsCard from "../layouts/Topping";
+import CheckoutPage from "../layouts/CheckoutPage";
+import Cart from "../pages/Cart";
 
 const Router = () => {
   return (
@@ -21,8 +20,8 @@ const Router = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/home" element={<Home/>}/>
       <Route path="/Product/details" element={<Product/>}/>
-      <Route path="/cart" element={<CartPage/>}/>
-      <Route path="/orders" element={<Orders/>}/>
+      <Route path="/cart" element={<Cart/>}/>
+      <Route path="/checkout" element={<CheckoutPage/>}/>
     </Routes>
   );
 };

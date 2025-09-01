@@ -1,15 +1,19 @@
 import { ChevronDown, MapPin, ShoppingCart } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 
-const Header = () => {
+const Header = ({headerheading,headertitle}) => {
   const [activeItem, setActiveItem] = useState(null); // "location" | "order"
 
   return (
     <>
       <header className="sticky top-0 w-full z-50">
-        <div className="h-20 flex items-center px-6 lg:px-12 w-full">
-          <div className="flex justify-between items-center w-full">
-            
+        {/* Wrapper with relative for overlay */}
+        <div className="relative h-20 flex items-center px-6 lg:px-12 w-full border-b border-white/10 shadow-lg">
+          {/* Glassmorphism overlay (acts like ::before) */}
+          <div className="absolute inset-0 bg-white/10 backdrop-blur-md pointer-events-none"></div>
+
+          {/* Actual Content */}
+          <div className="flex justify-between items-center w-full relative z-10">
             {/* Left Section -> Profile Picture */}
             <div className="lg:hidden items-center gap-3">
               <img
@@ -22,10 +26,10 @@ const Header = () => {
             {/* Middle Section */}
             <div className="flex-col hidden lg:flex">
               <p className="font-light text-[13px] text-gray-300 uppercase tracking-wide">
-                Food Menu
+                {headerheading ? headerheading : "Food Menu"}
               </p>
               <h4 className="text-lg font-semibold text-white">
-                See All Our Dishes
+                {headertitle ? headertitle : "See All Our Dishes"}
               </h4>
             </div>
 
@@ -34,11 +38,11 @@ const Header = () => {
               {/* Location (only visible on lg+) */}
               <div
                 onClick={() => setActiveItem("location")}
-                className={`hidden lg:flex gap-2 items-center px-4 py-2 rounded-xl cursor-pointer transition 
+                className={`hidden lg:flex gap-2 items-center px-4 py-2 rounded-xl cursor-pointer transition relative z-20
                 ${
                   activeItem === "location"
-                    ? "bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-lg"
-                    : "text-gray-300 hover:bg-white/5 hover:backdrop-blur-sm hover:text-white"
+                    ? "bg-white/20 backdrop-blur-lg border border-white/30 text-white shadow-md"
+                    : "text-gray-300 hover:bg-white/10 hover:backdrop-blur-md hover:text-white"
                 }`}
               >
                 <MapPin className="h-5 w-5" />
@@ -53,11 +57,11 @@ const Header = () => {
               {/* Orders -> Right side */}
               <div
                 onClick={() => setActiveItem("order")}
-                className={`flex items-center justify-center p-3 lg:px-4 lg:py-2 rounded-full lg:rounded-xl cursor-pointer transition 
+                className={`flex items-center justify-center p-3 lg:px-4 lg:py-2 rounded-full lg:rounded-xl cursor-pointer transition relative z-20
                 ${
                   activeItem === "order"
-                    ? "bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-lg"
-                    : "text-gray-300 hover:bg-white/5 hover:backdrop-blur-sm hover:text-white"
+                    ? "bg-white/20 backdrop-blur-lg border border-white/30 text-white shadow-md"
+                    : "text-gray-300 hover:bg-white/10 hover:backdrop-blur-md hover:text-white"
                 }`}
               >
                 <ShoppingCart className="h-5 w-5" />
@@ -67,7 +71,9 @@ const Header = () => {
             </div>
           </div>
         </div>
-      <hr className="w-full border-gray-700 mt-[1px]" />
+
+        {/* thin glass border bottom */}
+        <hr className="w-full border-white/10" />
       </header>
     </>
   );

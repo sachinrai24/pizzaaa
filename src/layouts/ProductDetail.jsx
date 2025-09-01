@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import ReviewSection from "../components/Review";
 import ProductList from "../components/Product";
+import ToppingsCard from "./Topping";
 
 function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
@@ -194,8 +195,8 @@ function ProductDetail() {
 
               {/* Price */}
               <div className="text-3xl font-extrabold text-orange-400">
-               <sub className="text-primary">$</sub>{product.sizes.find((s) => s.id === selectedSize)
-                          ?.price ?? ""}
+                <sub className="text-primary">$</sub>
+                {product.sizes.find((s) => s.id === selectedSize)?.price ?? ""}
               </div>
 
               {/* Slice Info */}
@@ -232,7 +233,6 @@ function ProductDetail() {
             </div>
           </div>
 
-
           {/* Size Selection */}
           <div className="px-4 mt-2">
             <h3 className="font-semibold text-lg mb-3">Choose Size</h3>
@@ -255,7 +255,7 @@ function ProductDetail() {
 
           {/* Crust Selection */}
           <div className="px-4">
-              {/* <h3 className="font-semibold text-lg mb-3">Crust Type</h3>
+            {/* <h3 className="font-semibold text-lg mb-3">Crust Type</h3>
               <div className="grid grid-cols-3 gap-2">
                 {product.crusts.map((crust) => (
                   <button
@@ -276,14 +276,13 @@ function ProductDetail() {
               </div>
             </div> */}
 
-
-
-         
-          <div className="w-full border-t">
-            <h3 className="my-2 mt-4 font-semibold text-2xl text-black">Descrption</h3>
-            <p className="text-gray-300 text-sm leading-relaxed">
-              {product.description}
-            </p>
+            <div className="w-full border-t">
+              <h3 className="my-2 mt-4 font-semibold text-2xl text-black">
+                Descrption
+              </h3>
+              <p className="text-gray-300 text-sm leading-relaxed">
+                {product.description}
+              </p>
               {/* Quantity and Add to Cart - Sticky Bottom */}
               <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#1E1B38] to-transparent backdrop-blur-sm p-4 border-t border-white/10 md:static md:bg-none md:border-t-0 md:backdrop-blur-none">
                 <div className="max-w-md mx-auto md:max-w-full">
@@ -325,81 +324,83 @@ function ProductDetail() {
                   </div>
                 </div>
               </div>
-            {/* Tab Navigation */}
-            <div className="border-b border-white/10">
-              <div className="flex space-x-4 px-4">
-                <button
-                  onClick={() => setActiveTab("details")}
-                  className={`pb-3 px-1 text-sm font-medium transition-colors ${
-                    activeTab === "details"
-                      ? "text-orange-400 border-b-2 border-orange-400"
-                      : "text-gray-400 hover:text-white"
-                  }`}
-                >
-                  Details
-                </button>
-                <button
-                  onClick={() => setActiveTab("reviews")}
-                  className={`pb-3 px-1 text-sm font-medium transition-colors ${
-                    activeTab === "reviews"
-                      ? "text-orange-400 border-b-2 border-orange-400"
-                      : "text-gray-400 hover:text-white"
-                  }`}
-                >
-                  Reviews
-                </button>
+              {/* Tab Navigation */}
+              <div className="border-b border-white/10">
+                <div className="flex space-x-4 px-4">
+                  <button
+                    onClick={() => setActiveTab("details")}
+                    className={`pb-3 px-1 text-sm font-medium transition-colors ${
+                      activeTab === "details"
+                        ? "text-orange-400 border-b-2 border-orange-400"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    Details
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("reviews")}
+                    className={`pb-3 px-1 text-sm font-medium transition-colors ${
+                      activeTab === "reviews"
+                        ? "text-orange-400 border-b-2 border-orange-400"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    Reviews
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    {/* Tab Content */}
-          <div className="">
-            {activeTab === "details" ? (
-              <div className="space-y-4 px-4">
-                <div>
-                  <h3 className="font-semibold text-lg mb-3 flex items-center">
-                    <Utensils size={18} className="mr-2 text-orange-400" />
-                    Ingredients
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {product.ingredients.map((ingredient, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center text-sm text-gray-300"
-                      >
-                        <div className="w-1.5 h-1.5 bg-orange-400 rounded-full mr-2"></div>
-                        {ingredient}
-                      </div>
-                    ))}
+      {/* Tab Content */}
+      <div className="">
+        {activeTab === "details" ? (
+          <div className="space-y-4 px-4">
+            <div>
+              <h3 className="font-semibold text-lg mb-3 flex items-center">
+                <Utensils size={18} className="mr-2 text-orange-400" />
+                Ingredients
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                {product.ingredients.map((ingredient, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center text-sm text-gray-300"
+                  >
+                    <div className="w-1.5 h-1.5 bg-orange-400 rounded-full mr-2"></div>
+                    {ingredient}
                   </div>
-                </div>
-
-                <div className="bg-white/5 rounded-lg p-3 border border-white/10">
-                  <div className="flex items-start">
-                    <AlertCircle
-                      size={16}
-                      className="text-orange-400 mr-2 mt-0.5 flex-shrink-0"
-                    />
-                    <p className="text-xs text-gray-400">
-                      <span className="font-medium">Allergens:</span>{" "}
-                      {product.allergens.join(", ")}
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
-            ) : (
-              
-              <div className="space-y-4 px-4">
-              <ReviewSection />
-              </div>
-            )}
-          </div>
+            </div>
 
-          <div className="mt-8">
-            <ProductList heading={'Most demanding'}/>
+            <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+              <div className="flex items-start">
+                <AlertCircle
+                  size={16}
+                  className="text-orange-400 mr-2 mt-0.5 flex-shrink-0"
+                />
+                <p className="text-xs text-gray-400">
+                  <span className="font-medium">Allergens:</span>{" "}
+                  {product.allergens.join(", ")}
+                </p>
+              </div>
+            </div>
           </div>
+        ) : (
+          <div className="space-y-4 px-4">
+            <ReviewSection />
+          </div>
+        )}
+      </div>
+      <div className="mt-8">
+        <ToppingsCard />
+      </div>
+
+      <div className="mt-8">
+        <ProductList heading={"Most demanding"} />
+      </div>
     </div>
   );
 }
