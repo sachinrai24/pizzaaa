@@ -112,7 +112,7 @@ function ProductDetail() {
     <div className="min-h-screen text-white overflow-hidden">
       {/* Navigation */}
       <nav className=" md:hidden sticky top-0 z-30 bg-gradient-to-b from-[#1E1B38] to-[#1E1B38]/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between">
-        <div></div>
+        <div><img src={Img} className="h-9 w-9 rounded-full" alt="" /></div>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setIsFavorite(!isFavorite)}
