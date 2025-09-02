@@ -1,5 +1,6 @@
 import { ChevronDown, MapPin, ShoppingCart } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 const Header = ({headerheading,headertitle}) => {
   const [activeItem, setActiveItem] = useState(null); // "location" | "order"
@@ -55,6 +56,7 @@ const Header = ({headerheading,headertitle}) => {
               <div className="h-6 w-[1px] bg-gray-600 hidden lg:block" />
 
               {/* Orders -> Right side */}
+              <Link to={'/carts'}>
               <div
                 onClick={() => setActiveItem("order")}
                 className={`flex items-center justify-center p-3 lg:px-4 lg:py-2 rounded-full lg:rounded-xl cursor-pointer transition relative z-20
@@ -68,6 +70,7 @@ const Header = ({headerheading,headertitle}) => {
                 {/* Show text only on lg+ */}
                 <h4 className="font-semibold hidden lg:block ml-2">My Order</h4>
               </div>
+              </Link>
             </div>
           </div>
         </div>

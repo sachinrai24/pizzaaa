@@ -32,7 +32,7 @@ export const MainLayout = ({
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#232047] to-[#151329] flex">
+    <div className="min-h-screen bg-gradient-to-br from-[#232047] to-[#151329] flex pb-15 md:pb-0">
       {/* Sidebar Wrapper */}
       {sidebar && (
         <div

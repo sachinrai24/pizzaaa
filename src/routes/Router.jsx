@@ -10,6 +10,7 @@ import Product from "../pages/Product";
 import CheckoutPage from "../layouts/CheckoutPage";
 import Cart from "../pages/Cart";
 import ProductFilterPage from "../pages/ProductFilterPage";
+import Profile from "../pages/Profile";
 
 const Router = () => {
   return (
@@ -21,9 +22,10 @@ const Router = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/home" element={<Home/>}/>
       <Route path="/Product/details" element={<Product/>}/>
-      <Route path="/cart" element={<Cart/>}/>
-      <Route path="/fillter" element={<ProductFilterPage/>}/>
+      <Route path="/carts" element={<Cart/>}/>
+      <Route path="/menu" element={<ProductFilterPage/>}/>
       <Route path="/checkout" element={<CheckoutPage/>}/>
+      <Route path="/profile" element={<Profile/>}/>
     </Routes>
   );
 };

@@ -7,7 +7,6 @@ export default function SearchBar() {
 
   return (
     <>
-      {/* 🔍 Search Bar */}
       <div className="lg:w-[90%] mx-auto mb-8">
         <div className="w-full mx-auto lg:px-4 bg-white/10 backdrop-blur-xl border border-white/20 lg:p-5 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.3)]">
           <div className="flex items-center gap-3 w-full">

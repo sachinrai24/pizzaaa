@@ -23,7 +23,7 @@ const CartPage = () => {
       price: 14.99,
       quantity: 2,
       rating: 4.8,
-      image: "https://via.placeholder.com/100",
+      image: "",
       customizations: ["Extra cheese", "Thin crust"],
     },
     {
@@ -32,7 +32,7 @@ const CartPage = () => {
       price: 16.99,
       quantity: 1,
       rating: 4.6,
-      image: "https://via.placeholder.com/100",
+      image:"",
       customizations: ["Extra pepperoni"],
     },
   ]);
@@ -107,12 +107,12 @@ const CartPage = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column - Cart Items & Delivery */}
           <div className="space-y-6">
             {/* Cart Items Card */}
-            <div className="bg-white/10 rounded-3xl shadow-2xl p-6 border border-[#FFD54F]/20 backdrop-blur-xl">
+            <div className="bg-white/10 rounded-3xl shadow-2xl p-3 border border-[#FFD54F]/20 backdrop-blur-xl">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-primary flex items-center">
                   <ShoppingBag size={24} className="mr-3 text-orange-400" />
