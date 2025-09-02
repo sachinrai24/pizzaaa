@@ -65,7 +65,7 @@ export default function CustomSwiper() {
   }}
 >
   {slides.map((slide, index) => (
-    <SwiperSlide key={index} className="transition-all duration-500">
+    <SwiperSlide key={index} className="transition-all duration-500 mt-5">
       <div className="flex flex-col lg:flex-row items-center justify-between shadow-lg rounded-2xl p-6 h-72 gap-4 bg-gray-100 text-gray-800 swiper-slide-content overflow-hidden">
         {/* Left Content */}
         <div className="flex-1 text-center lg:text-left mb-4 lg:mb-0">
