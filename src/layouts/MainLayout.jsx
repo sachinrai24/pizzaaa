@@ -4,9 +4,17 @@ import Header from "./Header";
 import Sidebar from "../components/Sidebar";
 import Footer from "./Footer";
 
-export const MainLayout = ({ content, footer, header, sidebar, headerheading,headertitle }) => {
+export const MainLayout = ({
+  content,
+  footer,
+  header,
+  sidebar,
+  headerheading,
+  headertitle,
+}) => {
   const [collapsed, setCollapsed] = useState(false);
 
+  // detect screen size once on mount
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -28,8 +36,7 @@ export const MainLayout = ({ content, footer, header, sidebar, headerheading,hea
       {/* Sidebar Wrapper */}
       {sidebar && (
         <div
-          className={`
-            fixed z-40 bottom-0 left-0 h-21 md:h-screen w-full
+          className={`fixed z-40 bottom-0 left-0 h-21 md:h-screen w-full
             lg:top-0 lg:bottom-0
             transition-all duration-500 ease-in-out
             ${collapsed ? "md:w-40 lg:w-40" : "md:w-64 lg:w-72"} 
@@ -50,31 +57,31 @@ export const MainLayout = ({ content, footer, header, sidebar, headerheading,hea
           {/* Sidebar Content */}
           <div
             className="h-full w-full md:bg-[#1E1B38]/90 md:backdrop-blur-lg md:border-t md:border-r md:border-[#5F4B8B]/30 
-            md:rounded-tr-3xl md:overflow-hidden"
+             md:rounded-tr-3xl md:overflow-hidden"
           >
             <Sidebar collapsed={collapsed} />
           </div>
         </div>
       )}
 
-      {/* Right Side (Header + Content + Footer) */}
-      <div
-        className={`flex-1 min-h-screen w-full flex flex-col transition-all duration-500
+      {/* Main Content */}
+      <main
+        className={` min-h-screen w-full overflow-y-auto transition-all duration-500
           ${collapsed ? "md:ml-40 lg:ml-40" : "md:ml-64 lg:ml-72"}`}
       >
-        {/* Sticky Header */}
+        {/* ✅ Sticky Header */}
         {header && (
-          <div className="sticky top-0 z-50">
-            <Header headerheading={headerheading} headertitle={headertitle}/>
+          <div className="">
+            <Header headerheading={headerheading} headertitle={headertitle} />
           </div>
         )}
 
-        {/* Scrollable Content */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="lg:mx-4 mx-2 mt-2 sm:mx-6 my-8">{content}</div>
-          {footer && <Footer />}
-        </main>
-      </div>
+        {/* Page Content */}
+        <div className="lg:mx-4 mx-2 mt-2 sm:mx-6 my-8">{content}</div>
+
+        {/* Footer */}
+        {footer && <Footer />}
+      </main>
     </div>
   );
 };
