@@ -2,8 +2,18 @@ import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import FilterSidebar from "../components/Fillter";
 
-export default function SearchBar() {
+export default function SearchBar({ onSearch, onFilterChange }) {
   const [open, setOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchQuery(value);
+    // Pass search query to parent component
+    if (onSearch) {
+      onSearch(value);
+    }
+  };
 
   return (
     <>
@@ -22,6 +32,8 @@ export default function SearchBar() {
               <input
                 type="text"
                 placeholder="Search anything..."
+                value={searchQuery}
+                onChange={handleSearchChange}
                 className="w-full bg-white/5 border border-white/20 
                      pl-10 pr-12 py-3 text-white placeholder-gray-400 
                      rounded-xl focus:outline-none focus:ring-2 
@@ -48,7 +60,7 @@ export default function SearchBar() {
       </div>
 
       {/* Sidebar Component */}
-      <FilterSidebar open={open} setOpen={setOpen} />
+      <FilterSidebar open={open} setOpen={setOpen} onFilterChange={onFilterChange} />
     </>
   );
 }

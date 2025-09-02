@@ -3,11 +3,38 @@ import Ring from "../context/Ring";
 import { motion } from "framer-motion";
 import Hand from "../assets/image/hand.png";
 import { Eye, EyeOff } from "lucide-react";
-import { Link } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
+import axios from "axios";
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const togglePassword = () => setShowPassword((prev) => !prev);
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const userData = {
+      name: e.target.name?.value,
+      email: e.target.email?.value,
+      password: e.target.password?.value,
+    };
+    // Handle form submission logic here
+    console.log(userData);
+    localStorage.setItem("email", userData.email);
+
+    try {
+       const response = await axios.post(
+        "http://localhost:8000/api/user/register",
+        userData
+      );
+
+      navigate("/verify-otp");
+
+    } catch (error) {
+      console.error("Signup failed:", error.response?.data || error.message);
+    }
+
+  };
 
   return (
     <>
@@ -25,7 +52,7 @@ const Signup = () => {
               transition={{ delay: 0.5, duration: 1 }}
             >
               <motion.h1
-                className="font-semibold lg:text-2xl text-center text-xl mb-4 text-black text-light"
+                className="font-semibold lg:text-2xl text-center text-xl mb-4  text-light"
                 initial={{ y: -20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.6, duration: 0.6 }}
@@ -57,11 +84,12 @@ const Signup = () => {
               </p>
 
               <div className="flex justify-center items-center px-4">
-                <form className="w-full max-w-md space-y-6">
+                <form className="w-full max-w-md space-y-6" onSubmit={handleSubmit}>
                   {/* Name Input */}
                   <div>
                     <input
                       type="text"
+                      id="name"
                       placeholder="Name"
                       className="w-full pl-10 pr-4 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
@@ -70,6 +98,7 @@ const Signup = () => {
                   {/* Email Input */}
                   <div>
                     <input
+                    id="email"
                       type="email"
                       placeholder="Email"
                       className="w-full pl-10 pr-4 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
@@ -79,6 +108,7 @@ const Signup = () => {
                   {/* Password Input with Eye Toggle */}
                   <div className="relative">
                     <input
+                    id="password"
                       type={showPassword ? "text" : "password"}
                       placeholder="Password"
                       className="w-full pl-10 pr-10 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"

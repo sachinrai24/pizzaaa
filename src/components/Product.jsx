@@ -186,7 +186,7 @@ const ProductCard = ({ product }) => {
   );
 };
 
-const ProductList = ({heading}) => {
+const ProductList = ({heading , products=[]}) => {
   return (
     <section className="mb-5">
       <Toaster position="top-center" reverseOrder={false} />

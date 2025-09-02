@@ -2,20 +2,72 @@ import React, { useState, useRef, useEffect } from "react";
 import Ring from "../context/Ring";
 import { motion } from "framer-motion";
 import Voltage from "../assets/image/voltage.png";
+import { useNavigate } from "react-router";
+import axios from "axios";
 
 const Otp = () => {
   const [otp, setOtp] = useState(new Array(6).fill(""));
-  const [timeLeft, setTimeLeft] = useState(0); // start at 0 (no countdown yet)
-  const [canResend, setCanResend] = useState(true); // allow resend initially
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [canResend, setCanResend] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const inputRefs = useRef([]);
+  const navigate = useNavigate();
 
-  // Countdown effect — only runs when timeLeft > 0
+  const handleSubmit = async () => {
+    const otpCode = otp.join("");
+    const email = localStorage.getItem("email");
+    
+    // Check if OTP is complete
+    if (otpCode.length !== 6) {
+      setErrorMessage("Please enter a complete 6-digit OTP");
+      return;
+    }
+    
+    setIsSubmitting(true);
+    setErrorMessage("");
+
+    try {
+      const response = await axios.post(
+        "http://localhost:8000/api/user/verify-otp",
+        {
+          email: email,
+          otp: otpCode,
+        }
+      );
+
+      if (response.data.message) {
+        alert("OTP verified successfully!");
+        localStorage.removeItem("otpEndTime");
+        navigate("/sign-in");
+      }
+    } catch (error) {
+      console.error(
+        "OTP verification failed:",
+        error.response?.data || error.message
+      );
+      setErrorMessage(
+        error.response?.data?.message || "OTP verification failed! Try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Auto-submit when all OTP fields are filled
+  useEffect(() => {
+    if (otp.every((digit) => digit !== "")) {
+      handleSubmit();
+    }
+  }, [otp]);
+
+  // Countdown effect
   useEffect(() => {
     if (timeLeft > 0) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       return () => clearTimeout(timer);
     } else if (timeLeft === 0) {
-      setCanResend(true); // enable button when timer ends
+      setCanResend(true);
     }
   }, [timeLeft]);
 
@@ -24,15 +76,28 @@ const Otp = () => {
       el.value = "";
       return;
     }
+    
     const newOtp = [...otp];
     newOtp[index] = el.value;
     setOtp(newOtp);
-    if (el.value && index < 5) inputRefs.current[index + 1]?.focus();
+    
+    // Auto-focus to next input
+    if (el.value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
   };
 
   const handleKeyDown = (e, index) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
+    if (e.key === "Backspace") {
+      if (!otp[index] && index > 0) {
+        // Move to previous input if current is empty
+        inputRefs.current[index - 1]?.focus();
+      } else {
+        // Clear current input
+        const newOtp = [...otp];
+        newOtp[index] = "";
+        setOtp(newOtp);
+      }
     }
   };
 
@@ -40,22 +105,51 @@ const Otp = () => {
     e.preventDefault();
     const pasteData = e.clipboardData.getData("text").slice(0, 6);
     if (!/^\d+$/.test(pasteData)) return;
+    
     const newOtp = [...otp];
-    pasteData.split("").forEach((digit, i) => (newOtp[i] = digit));
+    pasteData.split("").forEach((digit, i) => {
+      if (i < 6) newOtp[i] = digit;
+    });
     setOtp(newOtp);
-    inputRefs.current[Math.min(pasteData.length - 1, 5)]?.focus();
+    
+    // Focus on the last input
+    const lastIndex = Math.min(pasteData.length - 1, 5);
+    inputRefs.current[lastIndex]?.focus();
   };
 
- const handleResend = () => {
-  if (canResend) {
-    console.log("OTP resent");
-    const endTime = Date.now() + 10 * 60 * 1000; // 10 minutes in ms
-    localStorage.setItem("otpEndTime", endTime);
-    setTimeLeft(Math.floor((endTime - Date.now()) / 1000));
-    setCanResend(false);
-  }
-};
-
+  const handleResend = async () => {
+    if (!canResend) return;
+    
+    const email = localStorage.getItem("email");
+    if (!email) {
+      setErrorMessage("Email not found. Please try registering again.");
+      return;
+    }
+    
+    try {
+      setCanResend(false);
+      const response = await axios.post(
+        "http://localhost:8000/api/user/resend-otp",
+        { email }
+      );
+      
+      if (response.data.message) {
+        // Start 2-minute countdown
+        const endTime = Date.now() + 2 * 60 * 1000;
+        localStorage.setItem("otpEndTime", endTime);
+        setTimeLeft(120);
+        setCanResend(false);
+        setErrorMessage("");
+        alert("New OTP sent successfully!");
+      }
+    } catch (error) {
+      console.error("Resend failed:", error.response?.data || error.message);
+      setErrorMessage(
+        error.response?.data?.message || "Failed to resend OTP. Try again."
+      );
+      setCanResend(true);
+    }
+  };
 
   // Format seconds to mm:ss
   const formatTime = (seconds) => {
@@ -64,16 +158,30 @@ const Otp = () => {
     return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
   };
 
- useEffect(() => {
-  const savedEndTime = localStorage.getItem("otpEndTime");
-  if (savedEndTime) {
-    const remaining = Math.floor((savedEndTime - Date.now()) / 1000);
-    if (remaining > 0) {
-      setTimeLeft(remaining);
-      setCanResend(false);
+  // Initialize timer from localStorage
+  useEffect(() => {
+    const savedEndTime = localStorage.getItem("otpEndTime");
+    if (savedEndTime) {
+      const remaining = Math.floor((savedEndTime - Date.now()) / 1000);
+      if (remaining > 0) {
+        setTimeLeft(remaining);
+        setCanResend(false);
+      } else {
+        localStorage.removeItem("otpEndTime");
+      }
     }
-  }
-}, []);
+  }, []);
+
+  // Get masked email from localStorage
+  const getMaskedEmail = () => {
+    const email = localStorage.getItem("email") || "";
+    if (!email) return "your email";
+    
+    const [username, domain] = email.split("@");
+    if (username.length <= 2) return `***@${domain}`;
+    
+    return `${username[0]}***${username.slice(-1)}@${domain}`;
+  };
 
   return (
     <div className="min-h-screen bg-dark transition-colors duration-300">
@@ -107,59 +215,74 @@ const Otp = () => {
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.8, duration: 0.6 }}
             >
-              We just sent a 6-digit verification code to **********060.
+              We just sent a 6-digit verification code to {getMaskedEmail()}.
               <br className="hidden lg:block md:block" />
               Please enter the code in the box below to continue.
             </motion.p>
-
-            {/* OTP Input Fields */}
-            <div
-              className="flex justify-center gap-2 sm:gap-3 mb-8"
-              onPaste={handlePaste}
+            
+            {errorMessage && (
+              <div className="mb-4 p-2 bg-red-500/20 text-red-300 rounded-md">
+                {errorMessage}
+              </div>
+            )}
+            
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSubmit();
+              }}
             >
-              {otp.map((digit, i) => (
-                <input
-                  key={i}
-                  ref={(el) => (inputRefs.current[i] = el)}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleChange(e.target, i)}
-                  onKeyDown={(e) => handleKeyDown(e, i)}
-                  className="w-10 sm:w-12 h-12 sm:h-14 text-center text-xl font-semibold bg-white/10 text-white rounded-lg backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-[#8370e4]"
-                />
-              ))}
-            </div>
-
-            {/* Countdown & Resend */}
-            <p className="text-gray-500 text-sm mb-8">
-              Didn&apos;t receive a code?{" "}
-              <button
-                onClick={handleResend}
-                disabled={!canResend}
-                className={`font-semibold focus:outline-none focus:underline ${
-                  canResend
-                    ? "text-blue-500 hover:text-blue-400"
-                    : "text-gray-400 cursor-not-allowed"
-                }`}
+              {/* OTP Input Fields */}
+              <div
+                className="flex justify-center gap-2 sm:gap-3 mb-8"
+                onPaste={handlePaste}
               >
-                {canResend
-                  ? "Resend code"
-                  : `Resend in ${formatTime(timeLeft)}`}
-              </button>
-            </p>
+                {otp.map((digit, i) => (
+                  <input
+                    key={i}
+                    ref={(el) => (inputRefs.current[i] = el)}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleChange(e.target, i)}
+                    onKeyDown={(e) => handleKeyDown(e, i)}
+                    onFocus={(e) => e.target.select()}
+                    className="w-10 sm:w-12 h-12 sm:h-14 text-center text-xl font-semibold bg-white/10 text-white rounded-lg backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-[#8370e4] transition-colors"
+                  />
+                ))}
+              </div>
 
-            {/* Submit Button */}
-            <motion.button
-              type="button"
-              className="w-full sm:w-auto bg-[#8370e4] rounded-xl text-white px-6 py-3 text-sm sm:text-base font-semibold shadow-md lg:w-70 mx-auto"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => console.log("Submitted OTP:", otp.join(""))}
-            >
-              Verify Code
-            </motion.button>
+              {/* Countdown & Resend */}
+              <p className="text-gray-500 text-sm mb-8">
+                Didn&apos;t receive a code?{" "}
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={!canResend}
+                  className={`font-semibold focus:outline-none focus:underline ${
+                    canResend
+                      ? "text-blue-500 hover:text-blue-400"
+                      : "text-gray-400 cursor-not-allowed"
+                  }`}
+                >
+                  {canResend
+                    ? "Resend code"
+                    : `Resend in ${formatTime(timeLeft)}`}
+                </button>
+              </p>
+
+              {/* Submit Button */}
+              <motion.button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto bg-[#8370e4] rounded-xl text-white px-6 py-3 text-sm sm:text-base font-semibold shadow-md lg:w-70 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                whileHover={{ scale: isSubmitting ? 1 : 1.05 }}
+                whileTap={{ scale: isSubmitting ? 1 : 0.95 }}
+              >
+                {isSubmitting ? "Verifying..." : "Verify Code"}
+              </motion.button>
+            </form>
           </motion.div>
         </div>
       </div>

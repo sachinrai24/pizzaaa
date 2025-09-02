@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { X, ChevronDown, ChevronUp, Star, Filter } from "lucide-react";
 
 function FilterContent({ mobile, onChange }) {
-  const [min, setMin] = useState(50);
-  const [max, setMax] = useState(500);
-  const minGap = 10;
+  const [min, setMin] = useState(0);
+  const [max, setMax] = useState(100);
+  const minGap = 5;
   const rangeRef = useRef(null);
 
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -17,7 +17,8 @@ function FilterContent({ mobile, onChange }) {
     sort: true
   });
 
-  const handleRangeChange = (e) => {
+  // Use useCallback to prevent unnecessary re-renders
+  const handleRangeChange = useCallback((e) => {
     const value = Number(e.target.value);
     if (e.target.name === "min") {
       if (value > max - minGap) return;
@@ -26,9 +27,12 @@ function FilterContent({ mobile, onChange }) {
       if (value < min + minGap) return;
       setMax(value);
     }
-  };
+  }, [min, max]);
 
-  const handleSliderInteraction = (e, type) => {
+  const handleSliderInteraction = useCallback((e, type) => {
+    // Fix for touch events - only preventDefault if it's not passive
+    if (!e.cancelable) return;
+    
     e.preventDefault();
     const slider = rangeRef.current;
     if (!slider) return;
@@ -38,10 +42,12 @@ function FilterContent({ mobile, onChange }) {
     const sliderLeft = sliderRect.left;
     
     const handleMove = (moveEvent) => {
-      const clientX = moveEvent.clientX || moveEvent.touches[0].clientX;
+      const clientX = moveEvent.clientX || (moveEvent.touches && moveEvent.touches[0].clientX);
+      if (!clientX) return;
+      
       let percentage = (clientX - sliderLeft) / sliderWidth;
       percentage = Math.max(0, Math.min(1, percentage));
-      const newValue = Math.round(percentage * 500);
+      const newValue = Math.round(percentage * 100);
       
       if (type === "min") {
         if (newValue <= max - minGap) setMin(newValue);
@@ -58,32 +64,33 @@ function FilterContent({ mobile, onChange }) {
     };
 
     document.addEventListener("mousemove", handleMove);
-    document.addEventListener("touchmove", handleMove);
+    document.addEventListener("touchmove", handleMove, { passive: false });
     document.addEventListener("mouseup", handleUp);
     document.addEventListener("touchend", handleUp);
-  };
+  }, [min, max]);
 
-  const toggleCategory = (cat) => {
+  const toggleCategory = useCallback((cat) => {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
-  };
+  }, []);
 
-  const toggleSection = (section) => {
+  const toggleSection = useCallback((section) => {
     setOpenSection(prev => ({
       ...prev,
       [section]: !prev[section]
     }));
-  };
+  }, []);
 
-  const clearFilters = () => {
-    setMin(50);
-    setMax(500);
+  const clearFilters = useCallback(() => {
+    setMin(0);
+    setMax(100);
     setSelectedCategories([]);
     setSelectedRating(null);
     setSelectedSort(null);
-  };
+  }, []);
 
+  // Only call onChange when filters actually change
   useEffect(() => {
     const currentFilters = {
       min,
@@ -94,11 +101,10 @@ function FilterContent({ mobile, onChange }) {
     };
 
     onChange(currentFilters);
-    console.log(currentFilters);
   }, [min, max, selectedCategories, selectedRating, selectedSort, onChange]);
 
   return (
-    <div className={`p-4 space-y-6 ${mobile ? "max-h-[70vh] overflow-y-auto" : " overflow-y-auto"}`}>
+    <div className={`p-4 space-y-6 ${mobile ? "max-h-[70vh] overflow-y-auto" : "overflow-y-auto"}`}>
       {/* Categories */}
       <div className="bg-white/5 rounded-xl p-4">
         <button 
@@ -128,61 +134,61 @@ function FilterContent({ mobile, onChange }) {
       </div>
 
       {/* Price Range */}
-<div className="bg-white/5 rounded-xl p-4">
-  <button 
-    className="flex items-center justify-between w-full text-white font-semibold"
-    onClick={() => toggleSection('price')}
-  >
-    <span>Price Range</span>
-    {openSection.price ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-  </button>
-  {openSection.price && (
-    <div className="mt-4">
-      {/* Value Display */}
-      <div className="flex justify-between items-center mb-4 px-2">
-        <div className="bg-white/10 rounded-lg py-2 px-4 text-center min-w-[100px]">
-          <div className="text-xs text-gray-300">Min</div>
-          <div className="text-white font-bold">${min}</div>
-        </div>
-        <div className="text-white mx-2">-</div>
-        <div className="bg-white/10 rounded-lg py-2 px-4 text-center min-w-[100px]">
-          <div className="text-xs text-gray-300">Max</div>
-          <div className="text-white font-bold">${max}</div>
-        </div>
+      <div className="bg-white/5 rounded-xl p-4">
+        <button 
+          className="flex items-center justify-between w-full text-white font-semibold"
+          onClick={() => toggleSection('price')}
+        >
+          <span>Price Range</span>
+          {openSection.price ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+        </button>
+        {openSection.price && (
+          <div className="mt-4">
+            {/* Value Display */}
+            <div className="flex justify-between items-center mb-4 px-2">
+              <div className="bg-white/10 rounded-lg py-2 px-4 text-center min-w-[100px]">
+                <div className="text-xs text-gray-300">Min</div>
+                <div className="text-white font-bold">${min}</div>
+              </div>
+              <div className="text-white mx-2">-</div>
+              <div className="bg-white/10 rounded-lg py-2 px-4 text-center min-w-[100px]">
+                <div className="text-xs text-gray-300">Max</div>
+                <div className="text-white font-bold">${max}</div>
+              </div>
+            </div>
+            
+            <div className="relative w-full max-w-sm mx-auto" ref={rangeRef}>
+              {/* Track */}
+              <div className="absolute w-full h-2 bg-white/20 rounded-full top-1/2 -translate-y-1/2 pointer-events-none"></div>
+
+              {/* Selected Range */}
+              <div
+                className="absolute h-2 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{
+                  left: `${(min / 100) * 100}%`,
+                  right: `${100 - (max / 100) * 100}%`,
+                }}
+              ></div>
+
+              {/* Min Slider Thumb */}
+              <div
+                className="absolute h-5 w-5 bg-orange-500 rounded-full cursor-pointer shadow-md z-20 transition-transform hover:scale-110"
+                style={{ left: `${(min / 100) * 100}%`, top: "50%", transform: "translate(-50%, -50%)" }}
+                onMouseDown={(e) => handleSliderInteraction(e, "min")}
+                onTouchStart={(e) => handleSliderInteraction(e, "min")}
+              ></div>
+
+              {/* Max Slider Thumb */}
+              <div
+                className="absolute h-5 w-5 bg-orange-500 rounded-full cursor-pointer shadow-md z-20 transition-transform hover:scale-110"
+                style={{ left: `${(max / 100) * 100}%`, top: "50%", transform: "translate(-50%, -50%)" }}
+                onMouseDown={(e) => handleSliderInteraction(e, "max")}
+                onTouchStart={(e) => handleSliderInteraction(e, "max")}
+              ></div>
+            </div>
+          </div>
+        )}
       </div>
-      
-      <div className="relative w-full max-w-sm mx-auto" ref={rangeRef}>
-        {/* Track */}
-        <div className="absolute w-full h-2 bg-white/20 rounded-full top-1/2 -translate-y-1/2 pointer-events-none"></div>
-
-        {/* Selected Range */}
-        <div
-          className="absolute h-2 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full top-1/2 -translate-y-1/2 pointer-events-none"
-          style={{
-            left: `${(min / 500) * 100}%`,
-            right: `${100 - (max / 500) * 100}%`,
-          }}
-        ></div>
-
-        {/* Min Slider Thumb */}
-        <div
-          className="absolute h-5 w-5 bg-orange-500 rounded-full cursor-pointer shadow-md z-20 transition-transform hover:scale-110"
-          style={{ left: `${(min / 500) * 100}%`, top: "50%", transform: "translate(-50%, -50%)" }}
-          onMouseDown={(e) => handleSliderInteraction(e, "min")}
-          onTouchStart={(e) => handleSliderInteraction(e, "min")}
-        ></div>
-
-        {/* Max Slider Thumb */}
-        <div
-          className="absolute h-5 w-5 bg-orange-500 rounded-full cursor-pointer shadow-md z-20 transition-transform hover:scale-110"
-          style={{ left: `${(max / 500) * 100}%`, top: "50%", transform: "translate(-50%, -50%)" }}
-          onMouseDown={(e) => handleSliderInteraction(e, "max")}
-          onTouchStart={(e) => handleSliderInteraction(e, "max")}
-        ></div>
-      </div>
-    </div>
-  )}
-</div>
 
       {/* Ratings */}
       <div className="bg-white/5 rounded-xl p-4">
@@ -265,8 +271,15 @@ function FilterContent({ mobile, onChange }) {
 }
 
 // -------------------- FilterSidebar --------------------
-export default function FilterSidebar({ open, setOpen }) {
+export default function FilterSidebar({ open, setOpen, onFilterChange }) {
   const [filters, setFilters] = useState({});
+
+  const handleFiltersChange = useCallback((newFilters) => {
+    setFilters(newFilters);
+    if (onFilterChange) {
+      onFilterChange(newFilters);
+    }
+  }, [onFilterChange]);
 
   return (
     <>
@@ -298,7 +311,7 @@ export default function FilterSidebar({ open, setOpen }) {
           </button>
         </div>
 
-        <FilterContent mobile={false} onChange={setFilters} />
+        <FilterContent mobile={false} onChange={handleFiltersChange} />
       </div>
 
       {/* Mobile Drawer */}
@@ -321,7 +334,7 @@ export default function FilterSidebar({ open, setOpen }) {
           </button>
         </div>
 
-        <FilterContent mobile={true} onChange={setFilters} />
+        <FilterContent mobile={true} onChange={handleFiltersChange} />
         
         {/* Apply Button for Mobile */}
         <div className="sticky bottom-0 p-4 bg-gradient-to-t from-[#2a255f] to-transparent">
