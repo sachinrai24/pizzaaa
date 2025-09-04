@@ -1,34 +1,38 @@
+// layouts/SearchBar.js
 import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import FilterSidebar from "../components/Fillter";
+import { useNavigate } from "react-router";
 
 export default function SearchBar({ onSearch, onFilterChange }) {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearchQuery(value);
-    // Pass search query to parent component
-    if (onSearch) {
-      onSearch(value);
+
+    const query = new URLSearchParams(window.location.search);
+    if (value) {
+      query.set("search", value);
+    } else {
+      query.delete("search");
     }
+    navigate(`/FilterPage?${query.toString()}`);
   };
 
   return (
     <>
-      {/* 🔍 Search Bar */}
       <div className="lg:w-[90%] mx-auto mb-8">
         <div className="w-full mx-auto lg:px-4 bg-white/10 backdrop-blur-xl border border-white/20 lg:p-5 rounded-2xl shadow-[0_8px_25px_rgba(0,0,0,0.3)]">
           <div className="flex items-center gap-3 w-full">
             <div className="relative w-full flex items-center lg:gap-2">
-              {/* Search Icon */}
               <Search
                 size={20}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300"
               />
 
-              {/* Input */}
               <input
                 type="text"
                 placeholder="Search anything..."
@@ -41,7 +45,6 @@ export default function SearchBar({ onSearch, onFilterChange }) {
                      transition-all duration-300 shadow-inner"
               />
 
-              {/* Filter Button */}
               <button
                 onClick={() => setOpen(true)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 
@@ -59,7 +62,6 @@ export default function SearchBar({ onSearch, onFilterChange }) {
         </div>
       </div>
 
-      {/* Sidebar Component */}
       <FilterSidebar open={open} setOpen={setOpen} onFilterChange={onFilterChange} />
     </>
   );

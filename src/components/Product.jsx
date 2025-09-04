@@ -1,41 +1,15 @@
-import { useState } from "react";
+// components/ProductList.js
+import { useEffect, useState } from "react";
 import { Plus, Star, Heart, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
-
-const products = [
-  {
-    id: 1,
-    name: "Pepperoni Pizza",
-    image:
-      "https://b.zmtcdn.com/data/pictures/chains/7/2700047/6e96bfb00b9dd20195385f866d3e0e10_featured_v2.jpg",
-    rating: 4.7,
-    reviews: 450,
-    price: 50.99,
-  },
-  {
-    id: 2,
-    name: "Veggie Supreme",
-    image:
-      "https://thumbs.dreamstime.com/b/pizza-slices-flying-black-background-delicious-peperoni-pieces-melting-cheese-ingredients-generated-ai-330564445.jpg",
-    rating: 4.5,
-    reviews: 320,
-    price: 42.5,
-  },
-  {
-    id: 3,
-    name: "Margherita",
-    image:
-      "https://static.vecteezy.com/system/resources/thumbnails/023/631/130/small_2x/pizza-with-salami-and-mozzarella-on-a-black-background-ai-generative-image-free-photo.jpg",
-    rating: 4.8,
-    reviews: 500,
-    price: 39.99,
-  },
-];
+import axios from "axios";
+import { useNavigate, useSearchParams } from "react-router";
 
 const ProductCard = ({ product }) => {
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
+  const navigate =useNavigate();
 
   const handleAdd = () => {
     setAdded(!added);
@@ -73,14 +47,16 @@ const ProductCard = ({ product }) => {
     }
   };
 
+
+
   return (
     <div
       className="w-full bg-[#FAFAFA] rounded-2xl p-1 
       border border-gray-200 
       transition-all duration-300 
-      relative group"
+      relative group hover:shadow-lg"
+
     >
-      {/* Like Button with animation */}
       <motion.button
         onClick={() => setLiked(!liked)}
         whileTap={{ scale: 0.8 }}
@@ -113,39 +89,37 @@ const ProductCard = ({ product }) => {
         </AnimatePresence>
       </motion.button>
 
-      {/* Image (clean without border, just rounded corners) */}
       <div className="h-40 w-full overflow-hidden rounded-xl">
         <img
-          src={product.image}
+          src={product.image ? `http://localhost:8000/storage/${product.image}` : "/placeholder-product.png"}
           alt={product.name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          onError={(e) => {
+            e.target.src = "/placeholder-product.png";
+          }}
         />
       </div>
 
-      {/* Content */}
       <div className="mt-3 px-1">
-        {/* Title */}
-        <h1 className="text-lg font-semibold text-[#1A1A1A] hover:underline">
+        <h1 className="text-lg font-semibold text-[#1A1A1A] hover:underline line-clamp-1">
           {product.name}
         </h1>
 
-        {/* Rating */}
         <div className="flex items-center gap-1 mt-1">
           <Star className="h-4 w-4 fill-[#FFB300] text-[#FFB300]" />
-          <strong className="text-sm text-[#1A1A1A]">{product.rating}</strong>
+          <strong className="text-sm text-[#1A1A1A]">{product.rating || 4.5}</strong>
           <p className="text-xs text-gray-500 ml-1">
-            ({product.reviews} reviews)
+            ({product.reviews || 0} reviews)
           </p>
         </div>
 
-        {/* Price + Add button */}
         <div className="mt-3 flex items-center justify-between">
           <span
             className="px-3 py-1 rounded-full 
             bg-gradient-to-r from-[#FF9800] to-[#FF5722] 
             text-white text-sm font-bold shadow-md"
           >
-            ${product.price}
+            ${product.base_price}
           </span>
 
           <button
@@ -186,15 +160,115 @@ const ProductCard = ({ product }) => {
   );
 };
 
-const ProductList = ({heading , products=[]}) => {
+const ProductList = ({ heading, mode = "home" }) => {
+  const [searchParams] = useSearchParams();
+  const categoryId = searchParams.get("categories");
+  const categoryName = searchParams.get("name");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  useEffect(() => {
+    let cancel = false;
+
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        let response;
+
+        if (mode === "filter") {
+          let url = "http://localhost:8000/api/category/product/filter";
+          const query = new URLSearchParams();
+
+          if (categoryId) query.set("category_id", categoryId);
+          if (searchParams.get("min_price")) query.set("min_price", searchParams.get("min_price"));
+          if (searchParams.get("max_price")) query.set("max_price", searchParams.get("max_price"));
+          if (searchParams.get("rating")) query.set("rating", searchParams.get("rating"));
+          if (searchParams.get("sort")) query.set("sort", searchParams.get("sort"));
+          if (searchParams.get("search")) query.set("search", searchParams.get("search"));
+
+          response = await axios.get(`${url}?${query.toString()}`);
+        } else {
+          response = await axios.get("http://localhost:8000/api/Product");
+        }
+
+        if (!cancel) {
+          setProducts(response.data.data || response.data || []);
+          setLoading(false);
+        }
+      } catch (error) {
+        if (!cancel) {
+          console.error("Error fetching products:", error);
+          setError("Failed to load products");
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      cancel = true;
+    };
+  }, [mode, categoryId, searchParams.toString()]); 
+
+  if (loading) {
+    return (
+      <section className="mb-5">
+        <div className="text-left mb-5">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
+            {categoryName 
+              ? `Products in: ${decodeURIComponent(categoryName)}` 
+              : (heading || "Our Products")
+            }
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-6">
+          {[...Array(10)].map((_, i) => (
+            <div key={i} className="bg-white/10 rounded-lg p-4 animate-pulse">
+              <div className="h-40 bg-gray-400/20 rounded mb-4"></div>
+              <div className="h-4 bg-gray-400/20 rounded w-3/4 mb-2"></div>
+              <div className="h-4 bg-gray-400/20 rounded w-1/2"></div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="mb-5">
+        <div className="text-left mb-5">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
+            {categoryName 
+              ? `Products in: ${decodeURIComponent(categoryName)}` 
+              : (heading || "Our Products")
+            }
+          </h2>
+        </div>
+        <div className="text-center py-12 text-red-300">
+          <p>{error}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+          >
+            Try Again
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="mb-5">
       <Toaster position="top-center" reverseOrder={false} />
       <div className="text-left mb-5">
         <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
-       {heading ? heading : "Our Popular Pizzas"}
-
-
+          {categoryName 
+            ? `Products in: ${decodeURIComponent(categoryName)}` 
+            : (heading || "Our Products")
+          }
         </h2>
       </div>
 
@@ -203,6 +277,17 @@ const ProductList = ({heading , products=[]}) => {
           <ProductCard key={idx} product={item} />
         ))}
       </div>
+      
+      {products.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-400 text-lg">
+            {categoryName 
+              ? `No products found in category: ${decodeURIComponent(categoryName)}`
+              : "No products available"
+            }
+          </p>
+        </div>
+      )}
     </section>
   );
 };

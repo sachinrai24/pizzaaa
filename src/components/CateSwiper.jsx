@@ -4,26 +4,33 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 const CateSwiper = () => {
-  const slides = [
-    {
-      title: "Pizza",
-      img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
-    },
-     {
-      title: "Pizza",
-      img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
-    },
-     {
-      title: "Colddrink",
-      img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
-    },
-     {
-      title: "Pizza",
-      img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
-    },
-  ];
+  const [categories, setCategories] = useState([]);
+  // const [loading, setLoading] = useState(true);
+  const navigate = useNavigate(); // Initialize navigate
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const resCate = await axios.get("http://localhost:8000/api/category");
+        setCategories(resCate.data);
+        // setLoading(false);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+        // setLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+    const handleCategoryClick = (categoryId, categoryName) => {
+    // Clear any existing filters and set only the selected category
+    navigate(`/FilterPage?categories=${categoryId}&name=${encodeURIComponent(categoryName)}`);
+  };
 
   return (
     <div className="w-full mb-5">
@@ -52,31 +59,31 @@ const CateSwiper = () => {
         </div>
       </div>
 
-     <Swiper
-  modules={[Navigation, Pagination, A11y, Autoplay]}
-  spaceBetween={20}
-  slidesPerView={8}
-  loop={slides.length > 8} // only loop if enough slides
-  autoplay={{
-    delay: 2500,
-    disableOnInteraction: false,
-  }}
-  navigation={{
-    nextEl: ".swiper-button-next",
-    prevEl: ".swiper-button-prev",
-  }}
-  breakpoints={{
-    320: { slidesPerView: 3, spaceBetween: 12, loop: slides.length > 4 },
-    480: { slidesPerView: 4, spaceBetween: 15, loop: slides.length > 6 },
-    768: { slidesPerView: 5, spaceBetween: 18, loop: slides.length > 8 },
-    1024: { slidesPerView: 5, spaceBetween: 20, loop: slides.length > 8 },
-    1280: { slidesPerView: 8, spaceBetween: 24, loop: slides.length > 8 },
-  }}
->
-
-        {slides.map((slide, index) => (
+      <Swiper
+        modules={[Navigation, Pagination, A11y, Autoplay]}
+        spaceBetween={20}
+        slidesPerView={8}
+        loop={categories.length > 8} // only loop if enough slides
+        autoplay={{
+          delay: 2500,
+          disableOnInteraction: false,
+        }}
+        navigation={{
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        }}
+        breakpoints={{
+          320: { slidesPerView: 3, spaceBetween: 12, loop: categories.length > 4 },
+          480: { slidesPerView: 4, spaceBetween: 15, loop: categories.length > 6 },
+          768: { slidesPerView: 5, spaceBetween: 18, loop: categories.length > 8 },
+          1024: { slidesPerView: 5, spaceBetween: 20, loop: categories.length > 8 },
+          1280: { slidesPerView: 8, spaceBetween: 24, loop: categories.length > 8 },
+        }}
+      >
+        {categories.map((category, index) => (
           <SwiperSlide key={index}>
             <div
+              onClick={() => handleCategoryClick(category.id, category.name)}
               className={`flex flex-col items-center rounded-2xl
     bg-white/20 backdrop-blur-xl border border-[#5F4B8B]/20 p-4 shadow-xl
     transition-all duration-300 hover:shadow-[0_0_20px_#5F4B8B]`}
@@ -87,13 +94,13 @@ const CateSwiper = () => {
       border border-gray-500/30 mb-3"
               >
                 <img
-                  src={slide.img}
-                  alt={slide.title}
+                    src={category.image ? `http://localhost:8000/storage/${category.image}` : "fallback.png"}
+                  alt={category.name}
                   className="lg:w-25 lg:h-25 h-16 w-16 object-contain drop-shadow-md"
                 />
               </div>
               <h3 className="text-sm sm:text-base font-semibold text-gray-100 drop-shadow">
-                {slide.title}
+                {category.name}
               </h3>
             </div>
           </SwiperSlide>

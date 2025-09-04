@@ -9,7 +9,7 @@ const ProductFilterPage = () => {
       <MainLayout
         content={<>
         <SearchBar />
-        <ProductList/>
+        <ProductList heading="Filtered Products" mode="filter"  />
        </> }
         header={true}
         sidebar={true}
