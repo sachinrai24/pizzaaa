@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import Img from "../assets/image/pizza2.png";
 import {
   Star,
-  Clock,
   Plus,
   Minus,
   Heart,

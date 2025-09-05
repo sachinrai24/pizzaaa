@@ -11,6 +11,8 @@ import CheckoutPage from "../layouts/CheckoutPage";
 import Cart from "../pages/Cart";
 import ProductFilterPage from "../pages/ProductFilterPage";
 import Profile from "../pages/Profile";
+import Notification from "../pages/Notification";
+import Offers from "../pages/Offers";
 
 const Router = () => {
   return (
@@ -26,6 +28,8 @@ const Router = () => {
       <Route path="/menu" element={<ProductFilterPage/>}/>
       <Route path="/checkout" element={<CheckoutPage/>}/>
       <Route path="/profile" element={<Profile/>}/>
+      <Route path="/offers" element={<Offers/>}/>
+      <Route path="/notifications" element={<Notification/>}/>
     </Routes>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Edit } from "lucide-react"; // ✅ Import edit icon
+import { Edit } from "lucide-react";
 
-const FoodAppProfile = () => {
+const UserProfile = () => {
   const [activeTab, setActiveTab] = useState("orders");
   const [profilePic, setProfilePic] = useState(null);
 
@@ -226,4 +226,4 @@ const FoodAppProfile = () => {
   );
 };
 
-export default FoodAppProfile;
+export default UserProfile;

@@ -135,7 +135,7 @@ const Sidebar = ({ collapsed }) => {
       {/* MOBILE BOTTOM NAV */}
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full md:hidden">
         <nav
-          className="relative text-black"
+          className="relative text-primary"
           style={{
             "--w-h-item": "70px",
           }}
@@ -147,14 +147,14 @@ const Sidebar = ({ collapsed }) => {
                 key={index}
                 ref={(el) => (itemsRef.current[index] = el)}
                 onClick={() => setActiveIndex(index)}
-                className={`flex justify-center items-center text-xl transition-all duration-300 cursor-pointer ${
+                className={` flex justify-center items-center text-xl transition-all duration-300 cursor-pointer ${
                   activeIndex === index
                     ? "-translate-y-2 text-transparent"
                     : "text-[#fffff]"
                 }`}
               >
                 <Link to={item.path}>
-                  <item.icon size={24} strokeWidth={2} />
+                  <item.icon size={24} strokeWidth={2}/>
                 </Link>
               </li>
             ))}

@@ -111,25 +111,13 @@
 }
 
 /* Mobiles (≤768px) */
-@media (max-width: 768px) {
-  .custom-swiper .swiper-slide-active {
-    flex: 0 0 70% !important;
-  }
-  .custom-swiper .swiper-slide-prev,
-  .custom-swiper .swiper-slide-next {
-    flex: none !important;
-  }
-}
-
-/* Small phones (≤480px) */
-@media (max-width: 480px) {
+@media (max-width: 1024px) {
   .custom-swiper .swiper-slide-active {
     flex: 0 0 100% !important;
   }
   .custom-swiper .swiper-slide-prev,
   .custom-swiper .swiper-slide-next {
     flex: none !important;
-    scale: 0.7;
   }
 }
 

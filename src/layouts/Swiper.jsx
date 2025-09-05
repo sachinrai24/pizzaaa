@@ -60,6 +60,9 @@ export default function CustomSwiper() {
       slidesPerView: 1, // tablets
     },
     1024: {
+      slidesPerView: 1, // desktop
+    },
+    1440: {
       slidesPerView: 3, // desktop
     },
   }}
