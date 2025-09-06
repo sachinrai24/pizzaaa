@@ -74,64 +74,7 @@
   scrollbar-color: #5f4b8b #1e1b38;
 }
 
-/* Base slides (dimmed, smaller) */
-.custom-swiper .swiper-slide {
-  transition: all 0.4s ease;
-  scale: 0.6;
-}
 
-/* Active slide in center */
-.custom-swiper .swiper-slide-active {
-  flex: 0 0 70% !important;
-  opacity: 1;
-  scale: 1;
-  z-index: 10;
-}
-
-/* Previous + Next */
-.custom-swiper .swiper-slide-prev,
-.custom-swiper .swiper-slide-next {
-  flex: 0 0 15% !important;
-  opacity: 0.8;
-  scale: 0.8;
-  z-index: 5;
-}
-
-/* ---------- Responsive Breakpoints ---------- */
-
-/* Tablets (≤1024px) */
-@media (max-width: 1024px) {
-  .custom-swiper .swiper-slide-active {
-    flex: 0 0 80% !important;
-  }
-  .custom-swiper .swiper-slide-prev,
-  .custom-swiper .swiper-slide-next {
-    flex: 0 0 10% !important;
-  }
-}
-
-/* Mobiles (≤768px) */
-@media (max-width: 768px) {
-  .custom-swiper .swiper-slide-active {
-    flex: 0 0 70% !important;
-  }
-  .custom-swiper .swiper-slide-prev,
-  .custom-swiper .swiper-slide-next {
-    flex: none !important;
-  }
-}
-
-/* Small phones (≤480px) */
-@media (max-width: 480px) {
-  .custom-swiper .swiper-slide-active {
-    flex: 0 0 100% !important;
-  }
-  .custom-swiper .swiper-slide-prev,
-  .custom-swiper .swiper-slide-next {
-    flex: none !important;
-    scale: 0.7;
-  }
-}
 
 /* Small phones */
 @media (min-width: 320px) and (max-width: 374px) {

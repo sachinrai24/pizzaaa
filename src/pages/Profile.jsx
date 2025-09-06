@@ -1,14 +1,16 @@
 import React from "react";
-import FoodAppProfile from "../layouts/FoodAppProfile";
 import { MainLayout } from "../layouts/MainLayout";
+import UserProfile from "../layouts/UserProfile";
 
 const Profile = () => {
   return (
     <>
       <MainLayout
-        content={<FoodAppProfile />}
+        content={<UserProfile />}
         sidebar={true}
         header={true}
+        headerheading={' '}
+        headertitle={'Profile'}
       />
     </>
   );

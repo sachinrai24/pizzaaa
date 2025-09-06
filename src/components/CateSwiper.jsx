@@ -33,30 +33,11 @@ const CateSwiper = () => {
   };
 
   return (
-    <div className="w-full mb-5">
+    <div className="w-full my-5">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-left text-gray-200 drop-shadow-lg">
           Popular Categories
         </h2>
-        <div className="flex gap-2 sm:gap-3">
-          <button
-            className="swiper-button-prev !static 
-      w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8
-      flex items-center justify-center
-      rounded-xl bg-white/20 backdrop-blur-md text-gray-200 
-      hover:bg-white/30 transition text-xs"
-          >
-            hello
-          </button>
-
-          <button
-            className="swiper-button-next !static 
-      w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8
-      flex items-center justify-center
-      rounded-xl bg-white/20 backdrop-blur-md text-gray-200 
-      hover:bg-white/30 transition text-xs"
-          />
-        </div>
       </div>
 
       <Swiper

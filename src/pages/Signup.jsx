@@ -119,11 +119,13 @@ const Signup = () => {
                       name="password"
                       className="w-full pl-10 pr-10 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
+
+                    {/* Eye Icon - Perfectly vertically centered */}
                     <div
                       onClick={togglePassword}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-white/70 hover:text-white transition"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-white/70 hover:text-white transition flex items-center justify-center h-5 w-5"
                     >
-                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                      {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
                     </div>
                   </div>
 

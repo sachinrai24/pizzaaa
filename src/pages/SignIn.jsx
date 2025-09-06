@@ -158,23 +158,20 @@ const SignIn = () => {
                   </div>
 
                   {/* Password Input with Eye Toggle */}
+                  
                   <div className="relative">
                     <p className="text-right text-sm text-gray-400 mb-2">
-                      <Link
-                        to="/forgot-password"
-                        className="text-blue-600 hover:underline font-medium"
-                      >
-                        Forgot Password?
-                      </Link>
-                    </p>
+                    <Link
+                      to="/forgot-password"
+                      className="text-blue-600 hover:underline font-medium"
+                    >
+                      Forgot Password?
+                    </Link>
+                  </p>
                     <input
                       type={showPassword ? "text" : "password"}
-                      name="password"
                       placeholder="Password"
-                      value={formData.password}
-                      onChange={handleInputChange}
                       className="w-full pl-10 pr-10 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
-                      required
                     />
                     <div
                       onClick={togglePassword}

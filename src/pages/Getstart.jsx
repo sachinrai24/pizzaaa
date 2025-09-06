@@ -21,7 +21,7 @@ const Getstart = () => {
             transition={{ delay: 0.5, duration: 1 }}
           >
             <motion.h1
-              className="font-semibold text-2xl mb-4 text-black text-light"
+              className="font-semibold text-2xl mb-4 text-primary text-light"
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.6, duration: 0.6 }}
@@ -52,7 +52,7 @@ const Getstart = () => {
             <div className="text-sm text-gray-400 mb-6 divider">or</div>
 
             <motion.button
-              className="btn border border-gray-300 mb-3 rounded-xl text-black w-70 px-6 py-2 bg-white/5 backdrop-blur-md"
+              className="btn border border-gray-300 mb-3 rounded-xl text-primary w-70 px-6 py-2 bg-white/5 backdrop-blur-md"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -60,7 +60,7 @@ const Getstart = () => {
             </motion.button>
 
             <motion.button
-              className="btn border border-gray-300 bg-white/5 backdrop-blur-md rounded-xl text-black w-70 px-6 py-2"
+              className="btn border border-gray-300 bg-white/5 backdrop-blur-md rounded-xl text-primary w-70 px-6 py-2"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
