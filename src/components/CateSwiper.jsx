@@ -29,7 +29,7 @@ const CateSwiper = () => {
 
     const handleCategoryClick = (categoryId, categoryName) => {
     // Clear any existing filters and set only the selected category
-    navigate(`/FilterPage?categories=${categoryId}&name=${encodeURIComponent(categoryName)}`);
+    navigate(`/menu?categories=${categoryId}&name=${encodeURIComponent(categoryName)}`);
   };
 
   return (

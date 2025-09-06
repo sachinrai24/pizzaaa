@@ -1,12 +1,7 @@
-import { useState } from 'react'
-import Router from './routes/Router'
-function App() {
+import Router from './routes/Router';
 
-  return (
-    <>
-      <Router/>
-    </>
-  )
+function App() {
+  return <Router />;
 }
 
-export default App
+export default App;

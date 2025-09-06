@@ -70,8 +70,8 @@ function FilterContent({ mobile, onChange }) {
       query.set("sort", selectedSort);
     }
 
-    if (location.pathname === "/FilterPage") {
-      navigate(`/FilterPage?${query.toString()}`, { replace: true });
+    if (location.pathname === "/menu") {
+      navigate(`/menu?${query.toString()}`, { replace: true });
     }
   }, [min, max, selectedCategories, selectedRating, selectedSort, location.pathname, navigate]);
 
@@ -175,7 +175,7 @@ function FilterContent({ mobile, onChange }) {
           query.set("categories", updated.join(","));
         }
 
-        navigate(`/FilterPage?${query.toString()}`);
+        navigate(`/menu?${query.toString()}`);
         return updated;
       });
     },

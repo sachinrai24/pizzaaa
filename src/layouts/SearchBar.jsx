@@ -19,7 +19,7 @@ export default function SearchBar({ onSearch, onFilterChange }) {
     } else {
       query.delete("search");
     }
-    navigate(`/FilterPage?${query.toString()}`);
+    navigate(`/menu?${query.toString()}`);
   };
 
   return (

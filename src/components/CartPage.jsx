@@ -14,28 +14,104 @@ import {
   Shield,
   ChevronRight,
 } from "lucide-react";
+import axios from "axios";
 
 const CartPage = () => {
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: "Margherita Pizza",
-      price: 14.99,
-      quantity: 2,
-      rating: 4.8,
-      image: "https://via.placeholder.com/100",
-      customizations: ["Extra cheese", "Thin crust"],
-    },
-    {
-      id: 2,
-      name: "Pepperoni Pizza",
-      price: 16.99,
-      quantity: 1,
-      rating: 4.6,
-      image: "https://via.placeholder.com/100",
-      customizations: ["Extra pepperoni"],
-    },
-  ]);
+  // const [cartItems, setCartItems] = useState([
+  //   {
+  //     id: 1,
+  //     name: "Margherita Pizza",
+  //     price: 14.99,
+  //     quantity: 2,
+  //     rating: 4.8,
+  //     image: "",
+  //     customizations: ["Extra cheese", "Thin crust"],
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Pepperoni Pizza",
+  //     price: 16.99,
+  //     quantity: 1,
+  //     rating: 4.6,
+  //     image:"",
+  //     customizations: ["Extra pepperoni"],
+  //   },
+  // ]);
+  const [cartItems, setCartItems] = useState([]);
+
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        const userId = localStorage.getItem("user_id"); // 👈 make sure you store user_id at login
+        const response = await axios.get(
+          `http://localhost:8000/api/cart/user/${userId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+
+        console.log(response);
+
+        // Laravel returns products with relation -> transform for frontend
+        const items = response.data.map((item) => ({
+          id: item.id,
+          name: item.product.name,
+          price: item.product.base_price,
+          quantity: item.quantity,
+          rating: item.product.rating ?? 4.5,
+          image: item.product.image
+            ? `http://localhost:8000/storage/${item.product.image}`
+            : "/placeholder-product.png",
+          customizations: item.addons ? [item.addons] : [],
+        }));
+
+        setCartItems(items);
+      } catch (err) {
+        console.error("Error fetching cart:", err);
+      }
+    };
+
+    fetchCart();
+  }, []);
+
+  const updateQuantity = async (id, newQuantity) => {
+    if (newQuantity < 1) return;
+
+    try {
+      await axios.put(
+        `http://localhost:8000/api/cart/update/${id}`, // ✅ slash before id
+        { quantity: newQuantity },
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        }
+      );
+
+      setCartItems(
+        cartItems.map((item) =>
+          item.id === id ? { ...item, quantity: newQuantity } : item
+        )
+      );
+    } catch (err) {
+      console.error("Failed to update cart:", err);
+    }
+  };
+
+  const removeItem = async (id) => {
+    try {
+      await axios.delete(
+        `http://localhost:8000/api/cart/delete/${id}`, // ✅ slash before id
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        }
+      );
+
+      setCartItems((prevItems) => prevItems.filter((item) => item.id !== id));
+    } catch (err) {
+      console.error("Failed to remove item:", err.response?.data || err);
+    }
+  };
 
   const [swipeStates, setSwipeStates] = useState({});
   const [isMobile, setIsMobile] = useState(false);
@@ -50,18 +126,18 @@ const CartPage = () => {
   const discount = 2.5;
   const total = subtotal + deliveryFee + tax - discount;
 
-  const updateQuantity = (id, newQuantity) => {
-    if (newQuantity < 1) return;
-    setCartItems(
-      cartItems.map((item) =>
-        item.id === id ? { ...item, quantity: newQuantity } : item
-      )
-    );
-  };
+  // const updateQuantity = (id, newQuantity) => {
+  //   if (newQuantity < 1) return;
+  //   setCartItems(
+  //     cartItems.map((item) =>
+  //       item.id === id ? { ...item, quantity: newQuantity } : item
+  //     )
+  //   );
+  // };
 
-  const removeItem = (id) => {
-    setCartItems(cartItems.filter((item) => item.id !== id));
-  };
+  // const removeItem = (id) => {
+  //   setCartItems(cartItems.filter((item) => item.id !== id));
+  // };
 
   const handleTouchStart = (id, e) => {
     if (!isMobile) return;
@@ -107,12 +183,12 @@ const CartPage = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column - Cart Items & Delivery */}
           <div className="space-y-6">
             {/* Cart Items Card */}
-            <div className="bg-white/10 rounded-3xl shadow-2xl p-6 border border-[#FFD54F]/20 backdrop-blur-xl">
+            <div className="bg-white/10 rounded-3xl shadow-2xl p-3 border border-[#FFD54F]/20 backdrop-blur-xl">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-primary flex items-center">
                   <ShoppingBag size={24} className="mr-3 text-orange-400" />

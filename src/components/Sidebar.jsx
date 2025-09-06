@@ -4,23 +4,33 @@ import {
   CircleUserRound,
   Home,
   Settings,
+  Utensils,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 
 const Sidebar = ({ collapsed }) => {
+  // ✅ Unified menu array (for both desktop + mobile)
   const menuItems = [
-    { name: "Home", icon: <Home /> },
-    { name: "Offers", icon: <CirclePercent /> },
-    { name: "Notification", icon: <Bell /> },
-    { name: "Profile", icon: <CircleUserRound /> },
+    { name: "Home", icon: Home, path: "/home" },
+    { name: "Menu", icon: Utensils , path: "/menu" },  
+    { name: "Offers", icon: CirclePercent, path: "/offers" },
+    { name: "Notification", icon: Bell, path: "/notifications" },
+    { name: "Profile", icon: CircleUserRound, path: "/profile" },
   ];
 
-  const [activeItem, setActiveItem] = useState(menuItems[0]?.name || "");
-  const icons = [Home, CirclePercent, Bell, CircleUserRound, Settings];
+  const location = useLocation();
+  const itemsRef = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [positionX, setPositionX] = useState(0);
-  const itemsRef = useRef([]);
 
+  // Sync activeIndex with current route
+  useEffect(() => {
+    const idx = menuItems.findIndex((item) => item.path === location.pathname);
+    if (idx !== -1) setActiveIndex(idx);
+  }, [location.pathname]);
+
+  // Move the floating circle on mobile
   useEffect(() => {
     if (itemsRef.current[activeIndex]) {
       setPositionX(itemsRef.current[activeIndex].offsetLeft);
@@ -61,9 +71,9 @@ const Sidebar = ({ collapsed }) => {
             </div>
             <div>
               <p className="text-[#F5F5F5] font-medium">Robert Fox</p>
-              <a href="#" className="text-primary text-sm underline">
+              <Link to="/profile" className="text-primary text-sm underline">
                 View Profile
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -76,11 +86,11 @@ const Sidebar = ({ collapsed }) => {
               <ul className="space-y-2">
                 {menuItems.map((item, index) => (
                   <li key={index}>
-                    <button
-                      onClick={() => setActiveItem(item.name)}
+                    <Link
+                      to={item.path}
                       className={`w-full flex items-center rounded-lg px-3 py-2 transition-all
                         ${
-                          activeItem === item.name
+                          location.pathname === item.path
                             ? "Highlights"
                             : "text-primary hover:bg-[#5F4B8B]/30"
                         }
@@ -94,17 +104,17 @@ const Sidebar = ({ collapsed }) => {
                       <span className="flex items-center">
                         <span
                           className={`mr-3 border p-2 bg-[#5F4B8B]/30 rounded-xl ${
-                            activeItem === item.name
+                            location.pathname === item.path
                               ? "button-bg text-primary border b-color"
                               : "text-primary"
                           }
                            ${collapsed ? "text-2xl" : ""}`}
                         >
-                          {item.icon}
+                          <item.icon size={20} />
                         </span>
                         {!collapsed && item.name}
                       </span>
-                    </button>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -132,7 +142,7 @@ const Sidebar = ({ collapsed }) => {
         >
           {/* Nav Items */}
           <ul className="grid grid-cols-5 [grid-template-rows:var(--w-h-item)] justify-between m-0 p-0">
-            {icons.map((Icon, index) => (
+            {menuItems.map((item, index) => (
               <li
                 key={index}
                 ref={(el) => (itemsRef.current[index] = el)}
@@ -143,7 +153,9 @@ const Sidebar = ({ collapsed }) => {
                     : "text-[#fffff]"
                 }`}
               >
-                <Icon size={24} strokeWidth={2} />
+                <Link to={item.path}>
+                  <item.icon size={24} strokeWidth={2} />
+                </Link>
               </li>
             ))}
           </ul>
@@ -185,7 +197,7 @@ const Sidebar = ({ collapsed }) => {
               {/* Active Icon inside circle */}
               {activeIndex !== null &&
                 (() => {
-                  const ActiveIcon = icons[activeIndex];
+                  const ActiveIcon = menuItems[activeIndex].icon;
                   return (
                     <ActiveIcon
                       size={28}

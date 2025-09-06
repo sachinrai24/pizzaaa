@@ -18,22 +18,21 @@ const Signup = () => {
       email: e.target.email?.value,
       password: e.target.password?.value,
     };
-    // Handle form submission logic here
+
     console.log(userData);
     localStorage.setItem("email", userData.email);
+    localStorage.setItem("name", userData.name);
+    localStorage.setItem("password", userData.password);
 
     try {
-       const response = await axios.post(
+      const response = await axios.post(
         "http://localhost:8000/api/user/register",
         userData
       );
-
       navigate("/verify-otp");
-
     } catch (error) {
       console.error("Signup failed:", error.response?.data || error.message);
     }
-
   };
 
   return (
@@ -76,7 +75,8 @@ const Signup = () => {
 
               <p className="text-gray-500 text-sm mb-8">
                 Already have an account?{" "}
-                <Link to='/sign-in'
+                <Link
+                  to="/sign-in"
                   className="text-blue-600 hover:text-blue-500 font-semibold focus:outline-none focus:underline"
                 >
                   Sign in
@@ -84,12 +84,16 @@ const Signup = () => {
               </p>
 
               <div className="flex justify-center items-center px-4">
-                <form className="w-full max-w-md space-y-6" onSubmit={handleSubmit}>
+                <form
+                  className="w-full max-w-md space-y-6"
+                  onSubmit={handleSubmit}
+                >
                   {/* Name Input */}
                   <div>
                     <input
                       type="text"
                       id="name"
+                      name="name"
                       placeholder="Name"
                       className="w-full pl-10 pr-4 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
@@ -98,8 +102,9 @@ const Signup = () => {
                   {/* Email Input */}
                   <div>
                     <input
-                    id="email"
+                      id="email"
                       type="email"
+                      name="email"
                       placeholder="Email"
                       className="w-full pl-10 pr-4 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
@@ -108,9 +113,10 @@ const Signup = () => {
                   {/* Password Input with Eye Toggle */}
                   <div className="relative">
                     <input
-                    id="password"
+                      id="password"
                       type={showPassword ? "text" : "password"}
                       placeholder="Password"
+                      name="password"
                       className="w-full pl-10 pr-10 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
                     <div

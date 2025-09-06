@@ -1,5 +1,4 @@
 import { MainLayout } from '../layouts/MainLayout';
-import SearchBar from '../layouts/SearchBar';
 import CateSwiper from '../components/CateSwiper';
 import ProductList from '../components/Product';
 import CustomSwiper from '../layouts/Swiper';
@@ -14,7 +13,6 @@ const Home = () => {
     <MainLayout
       content={
         <>
-          <SearchBar />
           <CustomSwiper/>
           <CateSwiper />
           <ProductList  />

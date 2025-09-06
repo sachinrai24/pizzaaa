@@ -61,6 +61,8 @@ const SignIn = () => {
         // Store token in localStorage
         localStorage.setItem("authToken", response.data.token);
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        localStorage.setItem("user_id", response.data.user.id); 
+       
         
         // Redirect to admin dashboard or home page
         navigate("/home");

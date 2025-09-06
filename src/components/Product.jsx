@@ -9,45 +9,73 @@ import { useNavigate, useSearchParams } from "react-router";
 const ProductCard = ({ product }) => {
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
-  const navigate =useNavigate();
+  const navigate = useNavigate();
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     setAdded(!added);
 
-    if (!added) {
-      toast.success(`${product.name} added to cart! 🛒`, {
-        style: {
-          borderRadius: "14px",
-          background: "rgba(30, 27, 56, 0.85)",
-          color: "#F5F5F5",
-          backdropFilter: "blur(10px)",
-          border: "1px solid rgba(255, 167, 38, 0.4)",
-          fontWeight: "600",
-        },
-        iconTheme: {
-          primary: "#FFA726",
-          secondary: "#1E1B38",
-        },
-      });
-    } else {
-      toast.error(`${product.name} removed from cart`, {
-        style: {
-          borderRadius: "14px",
-          background: "rgba(30, 27, 56, 0.50)",
-          color: "#F5F5F5",
-          backdropFilter: "blur(10px)",
-          border: "1px solid rgba(239, 83, 80, 0.8)",
-          fontWeight: "600",
-        },
-        iconTheme: {
-          primary: "#EF5350",
-          secondary: "#1E1B38",
-        },
-      });
+    try {
+      if (!added) {
+        // ✅ Add to cart API
+        const response = await axios.post(
+          "http://localhost:8000/api/cart/createdata",
+          {
+            user_id: localStorage.getItem("user_id"),
+            product_id: product.id,
+            quantity: 1,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+
+        toast.success(`${product.name} added to cart! 🛒`, {
+          style: {
+            borderRadius: "14px",
+            background: "rgba(30, 27, 56, 0.85)",
+            color: "#F5F5F5",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(255, 167, 38, 0.4)",
+            fontWeight: "600",
+          },
+          iconTheme: {
+            primary: "#FFA726",
+            secondary: "#1E1B38",
+          },
+        });
+      } else {
+        // ❌ Remove from cart API
+        const response = await axios.delete(
+          `http://localhost:8000/api/cart/${product.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+
+        toast.error(`${product.name} removed from cart`, {
+          style: {
+            borderRadius: "14px",
+            background: "rgba(30, 27, 56, 0.50)",
+            color: "#F5F5F5",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(239, 83, 80, 0.8)",
+            fontWeight: "600",
+          },
+          iconTheme: {
+            primary: "#EF5350",
+            secondary: "#1E1B38",
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Cart API error:", error.response?.data || error.message);
+      toast.error("Something went wrong with cart!");
     }
   };
-
-
 
   return (
     <div
@@ -55,7 +83,6 @@ const ProductCard = ({ product }) => {
       border border-gray-200 
       transition-all duration-300 
       relative group hover:shadow-lg"
-
     >
       <motion.button
         onClick={() => setLiked(!liked)}
@@ -91,7 +118,11 @@ const ProductCard = ({ product }) => {
 
       <div className="h-40 w-full overflow-hidden rounded-xl">
         <img
-          src={product.image ? `http://localhost:8000/storage/${product.image}` : "/placeholder-product.png"}
+          src={
+            product.image
+              ? `http://localhost:8000/storage/${product.image}`
+              : "/placeholder-product.png"
+          }
           alt={product.name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           onError={(e) => {
@@ -107,7 +138,9 @@ const ProductCard = ({ product }) => {
 
         <div className="flex items-center gap-1 mt-1">
           <Star className="h-4 w-4 fill-[#FFB300] text-[#FFB300]" />
-          <strong className="text-sm text-[#1A1A1A]">{product.rating || 4.5}</strong>
+          <strong className="text-sm text-[#1A1A1A]">
+            {product.rating || 4.5}
+          </strong>
           <p className="text-xs text-gray-500 ml-1">
             ({product.reviews || 0} reviews)
           </p>
@@ -167,7 +200,7 @@ const ProductList = ({ heading, mode = "home" }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   useEffect(() => {
     let cancel = false;
 
@@ -181,11 +214,16 @@ const ProductList = ({ heading, mode = "home" }) => {
           const query = new URLSearchParams();
 
           if (categoryId) query.set("category_id", categoryId);
-          if (searchParams.get("min_price")) query.set("min_price", searchParams.get("min_price"));
-          if (searchParams.get("max_price")) query.set("max_price", searchParams.get("max_price"));
-          if (searchParams.get("rating")) query.set("rating", searchParams.get("rating"));
-          if (searchParams.get("sort")) query.set("sort", searchParams.get("sort"));
-          if (searchParams.get("search")) query.set("search", searchParams.get("search"));
+          if (searchParams.get("min_price"))
+            query.set("min_price", searchParams.get("min_price"));
+          if (searchParams.get("max_price"))
+            query.set("max_price", searchParams.get("max_price"));
+          if (searchParams.get("rating"))
+            query.set("rating", searchParams.get("rating"));
+          if (searchParams.get("sort"))
+            query.set("sort", searchParams.get("sort"));
+          if (searchParams.get("search"))
+            query.set("search", searchParams.get("search"));
 
           response = await axios.get(`${url}?${query.toString()}`);
         } else {
@@ -210,17 +248,16 @@ const ProductList = ({ heading, mode = "home" }) => {
     return () => {
       cancel = true;
     };
-  }, [mode, categoryId, searchParams.toString()]); 
+  }, [mode, categoryId, searchParams.toString()]);
 
   if (loading) {
     return (
       <section className="mb-5">
         <div className="text-left mb-5">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
-            {categoryName 
-              ? `Products in: ${decodeURIComponent(categoryName)}` 
-              : (heading || "Our Products")
-            }
+            {categoryName
+              ? `Products in: ${decodeURIComponent(categoryName)}`
+              : heading || "Our Products"}
           </h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-6">
@@ -241,15 +278,14 @@ const ProductList = ({ heading, mode = "home" }) => {
       <section className="mb-5">
         <div className="text-left mb-5">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
-            {categoryName 
-              ? `Products in: ${decodeURIComponent(categoryName)}` 
-              : (heading || "Our Products")
-            }
+            {categoryName
+              ? `Products in: ${decodeURIComponent(categoryName)}`
+              : heading || "Our Products"}
           </h2>
         </div>
         <div className="text-center py-12 text-red-300">
           <p>{error}</p>
-          <button 
+          <button
             onClick={() => window.location.reload()}
             className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
           >
@@ -265,10 +301,9 @@ const ProductList = ({ heading, mode = "home" }) => {
       <Toaster position="top-center" reverseOrder={false} />
       <div className="text-left mb-5">
         <h2 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5]">
-          {categoryName 
-            ? `Products in: ${decodeURIComponent(categoryName)}` 
-            : (heading || "Our Products")
-          }
+          {categoryName
+            ? `Products in: ${decodeURIComponent(categoryName)}`
+            : heading || "Our Products"}
         </h2>
       </div>
 
@@ -277,14 +312,15 @@ const ProductList = ({ heading, mode = "home" }) => {
           <ProductCard key={idx} product={item} />
         ))}
       </div>
-      
+
       {products.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-400 text-lg">
-            {categoryName 
-              ? `No products found in category: ${decodeURIComponent(categoryName)}`
-              : "No products available"
-            }
+            {categoryName
+              ? `No products found in category: ${decodeURIComponent(
+                  categoryName
+                )}`
+              : "No products available"}
           </p>
         </div>
       )}
