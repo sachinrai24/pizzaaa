@@ -93,7 +93,7 @@ export default function CustomSwiper() {
       <style >{`
         /* Target only this specific swiper with the custom class */
         .custom-food-swiper {
-          padding: 20px 0;
+          padding: 5px 0;
         }
         
         /* Style for previous and next slides - scoped to this swiper */

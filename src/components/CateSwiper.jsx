@@ -26,7 +26,7 @@ const CateSwiper = () => {
   ];
 
   return (
-    <div className="w-full mb-5">
+    <div className="w-full my-5">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-left text-gray-200 drop-shadow-lg">
           Popular Categories
