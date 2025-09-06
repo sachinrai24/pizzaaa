@@ -412,17 +412,6 @@ const NotificationPage = () => {
                   )}
                 </div>
               </div>
-              
-              <div className="mt-auto">
-                {!selectedNotification.read && (
-                  <button 
-                    onClick={() => markAsRead(selectedNotification.id)}
-                    className="w-full py-3 bg-amber-400/90 text-gray-900 rounded-xl font-medium transition-all hover:bg-amber-300/90 focus:outline-none focus:ring-2 focus:ring-amber-400/50 text-sm sm:text-base backdrop-blur-sm shadow-lg shadow-amber-500/25 transform hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    Mark as read
-                  </button>
-                )}
-              </div>
             </>
           ) : (
             <div className="h-full flex flex-col items-center justify-center text-center py-10 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10">
