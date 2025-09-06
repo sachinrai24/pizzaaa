@@ -1,105 +1,145 @@
 import { A11y, Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
+import { useState, useRef, useEffect } from "react";
 
 export default function CustomSwiper() {
+  const swiperRef = useRef(null);
+  
   const slides = [
     {
       title: "Delicious Pizza",
-      desc: "Freshly baked with cheese & toppings.",
-      img: "https://raw.githubusercontent.com/hdpngworld/HPW/main/uploads/6527c6592e928-Pizza%20Hd%20png.png",
+      img: "https://i.pinimg.com/736x/cc/b2/6f/ccb26fa04cc4c45856fd63d0ab4cab70.jpg",
     },
     {
       title: "Tasty Burger",
-      desc: "Juicy patty with crispy fries.",
-      img: "https://dummyimage.com/400x300/000/fff&text=Burger",
+      img: "https://cdn.grabon.in/gograbon/images/category/1546252575451.png",
     },
     {
       title: "Refreshing Drinks",
-      desc: "Cool beverages to enjoy.",
-      img: "https://dummyimage.com/400x300/111/fff&text=Drinks",
+      img: "https://product-assets.faasos.io/eatsure_cms/production/cf00ca3f-1e3c-40df-a5e7-c5e297e27312.jpg",
     },
     {
       title: "Hot Pasta",
-      desc: "Creamy Italian delight.",
-      img: "https://dummyimage.com/400x300/222/fff&text=Pasta",
+      img: "https://i.pinimg.com/736x/a5/77/a1/a577a1d30853d67ff3810a00d5d83dfa.jpg",
     },
     {
       title: "Crispy Fries",
-      desc: "Golden & crunchy potato fries.",
-      img: "https://dummyimage.com/400x300/333/fff&text=Fries",
+      img: "https://img.pikbest.com/templates/20240801/delicious-pizza-offer-post-design_10693072.jpg!sw800",
     },
     {
       title: "Fresh Salad",
-      desc: "Healthy & green for your diet.",
-      img: "https://dummyimage.com/400x300/444/fff&text=Salad",
+      img: "https://www.dominos.co.in/blog/wp-content/uploads/2022/12/Blog-Banner-2.jpg",
     },
   ];
 
+  
+
+  // Add a unique class to this swiper instance
+  useEffect(() => {
+    if (swiperRef.current) {
+      swiperRef.current.swiper.el.classList.add('custom-food-swiper');
+    }
+  }, []);
+
   return (
-  <Swiper
-  modules={[A11y, Autoplay]}
-  loop={true}
-  autoplay={{
-    delay: 2500,
-    disableOnInteraction: false,
-    pauseOnMouseEnter: true,
-  }}
-  speed={800}
-  centeredSlides={true}
-  spaceBetween={0}
-  className="w-full h-80 custom-swiper"
-  breakpoints={{
-    0: {
-      slidesPerView: 1, // small phones
-    },
-    480: {
-      slidesPerView: 1, // mobiles
-    },
-    768: {
-      slidesPerView: 1, // tablets
-    },
-    1024: {
-      slidesPerView: 1, // desktop
-    },
-    1440: {
-      slidesPerView: 3, // desktop
-    },
-  }}
->
-  {slides.map((slide, index) => (
-    <SwiperSlide key={index} className="transition-all duration-500 mt-5">
-      <div className="flex flex-col lg:flex-row items-center justify-between shadow-lg rounded-2xl p-6 h-72 gap-4 bg-gray-100 text-gray-800 swiper-slide-content overflow-hidden">
-        {/* Left Content */}
-        <div className="flex-1 text-center lg:text-left mb-4 lg:mb-0">
-          <h4 className="text-sm text-gray-500">Product of the day</h4>
-          <h2 className="text-2xl font-bold mb-2">{slide.title}</h2>
-          <p className="text-lg font-semibold text-gray-600">$10.00</p>
-        </div>
+    <div className="custom-swiper-container">
+      <Swiper
+        ref={swiperRef}
+        modules={[A11y, Autoplay]}
+        loop={true}
+        autoplay={{
+          delay: 2500,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        speed={800}
+        centeredSlides={true}
+        spaceBetween={24}
+        className="w-full h-80 md:h-96 custom-food-swiper" // Added unique class
+        breakpoints={{
+          0: { slidesPerView: 1 },
+          480: { slidesPerView: 1 },
+          768: { 
+            slidesPerView: 1.2,
+          },
+          1024: { 
+            slidesPerView: 1.5,
+          },
+          1440: { 
+            slidesPerView: 2,
+          },
+        }}
+      >
+        {slides.map((slide, index) => (
+          <SwiperSlide key={index} className="flex items-center justify-center">
+            <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-gradient-to-br from-gray-100 to-gray-200 transition-all duration-500">
+              
+              <img
+                src={slide.img}
+                alt={slide.title}
+                className={`w-full h-full object-fit transition-opacity duration-300`}
+              />
 
-        {/* Right Image */}
-        <div className="flex-1 flex justify-center lg:justify-end relative">
-          <div className="absolute w-64 h-64 rounded-full bg-white/10 blur-3xl"></div>
-          <img
-            src={slide.img}
-            alt={slide.title}
-            className="relative w-48 h-48 object-cover rounded-full"
-            style={{
-              boxShadow: `
-                0 0 0 20px rgba(128,128,128,0.6),
-                0 0 0 40px rgba(128,128,128,0.4),
-                0 0 0 60px rgba(128,128,128,0.25),
-                0 0 0 80px rgba(128,128,128,0.15),
-                0 0 0 100px rgba(128,128,128,0.1),
-                0 0 0 120px rgba(128,128,128,0.05)
-              `,
-            }}
-          />
-        </div>
-      </div>
-    </SwiperSlide>
-  ))}
-</Swiper>
-
+              {/* Title overlay */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                <h3 className="text-xl font-bold text-white drop-shadow-md">{slide.title}</h3>
+              </div>
+            </div>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+      
+      <style >{`
+        /* Target only this specific swiper with the custom class */
+        .custom-food-swiper {
+          padding: 20px 0;
+        }
+        
+        /* Style for previous and next slides - scoped to this swiper */
+        .custom-food-swiper .swiper-slide {
+          transition: all 0.4s ease;
+          opacity: 0.6;
+          transform: scale(0.85);
+        }
+        
+        /* Style for active slide - scoped to this swiper */
+        .custom-food-swiper .swiper-slide-active {
+          opacity: 1;
+          transform: scale(1);
+          z-index: 2;
+        }
+        
+        /* Style for slides adjacent to active - scoped to this swiper */
+        .custom-food-swiper .swiper-slide-next,
+        .custom-food-swiper .swiper-slide-prev {
+          opacity: 0.4;
+          transform: scale(0.9);
+        }
+        
+        .custom-swiper-container {
+          width: 100%;
+          margin: 0 auto;
+        }
+        
+        @media (min-width: 768px) {
+          .custom-swiper-container {
+            max-width: 100%;
+          }
+        }
+        
+        @media (min-width: 1024px) {
+          .custom-swiper-container {
+            max-width: 100%;
+          }
+        }
+        
+        @media (min-width: 1440px) {
+          .custom-swiper-container {
+            max-width: 100%;
+          }
+        }
+      `}</style>
+    </div>
   );
 }

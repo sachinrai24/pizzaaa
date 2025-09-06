@@ -71,13 +71,13 @@ export const MainLayout = ({
       >
         {/* ✅ Sticky Header */}
         {header && (
-          <div className="">
+          <div className="fixed md:static z-50 top-0 left-0 w-full">
             <Header headerheading={headerheading} headertitle={headertitle} />
           </div>
         )}
 
         {/* Page Content */}
-        <div className="lg:mx-4 mx-2 mt-2 sm:mx-6 my-8">{content}</div>
+        <div className="lg:mx-4 mx-2 mt-24 md:mt-5 sm:mx-6 my-8">{content}</div>
 
         {/* Footer */}
         {footer && <Footer />}

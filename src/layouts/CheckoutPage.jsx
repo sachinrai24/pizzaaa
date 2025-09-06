@@ -66,31 +66,31 @@ const CheckoutPage = () => {
   const total = subtotal + deliveryFee + tax - discount;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 to-purple-900 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 to-purple-900 p-4 md:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <header className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-4 mb-8 border border-white/15">
+        <header className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-4 mb-6 md:mb-8 border border-white/15">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <button className="mr-4 p-2 hover:bg-white/10 rounded-lg transition-colors">
+              <button className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors">
                 <ArrowLeft size={20} className="text-white" />
               </button>
               <h1 className="text-xl font-bold text-white">Checkout</h1>
             </div>
             <div className="flex items-center">
               <Lock size={18} className="text-emerald-300 mr-2" />
-              <span className="text-sm text-white/90">Secure Checkout</span>
+              <span className="text-sm text-white/90 hidden xs:inline">Secure Checkout</span>
             </div>
           </div>
         </header>
 
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-6 md:gap-8">
           {/* Left Column - Checkout Forms */}
           <div className="lg:w-2/3">
             {/* Tabs */}
-            <div className="flex border-b border-white/20 mb-6">
+            <div className="flex border-b border-white/20 mb-6 overflow-x-auto scrollbar-hide">
               <button
-                className={`px-4 py-3 font-medium text-sm flex items-center ${
+                className={`px-4 py-3 font-medium text-sm flex items-center whitespace-nowrap ${
                   activeTab === "delivery"
                     ? "text-emerald-300 border-b-2 border-emerald-300"
                     : "text-white/70 hover:text-white"
@@ -101,7 +101,7 @@ const CheckoutPage = () => {
                 Delivery
               </button>
               <button
-                className={`px-4 py-3 font-medium text-sm flex items-center ${
+                className={`px-4 py-3 font-medium text-sm flex items-center whitespace-nowrap ${
                   activeTab === "payment"
                     ? "text-emerald-300 border-b-2 border-emerald-300"
                     : "text-white/70 hover:text-white"
@@ -115,17 +115,17 @@ const CheckoutPage = () => {
 
             {/* Delivery Form */}
             {activeTab === "delivery" && (
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-6 mb-6 border border-white/15">
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-5 md:p-6 mb-6 border border-white/15">
                 <h2 className="text-lg font-semibold text-white mb-6">Delivery Information</h2>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                   <div>
                     <label className="block text-sm font-medium text-white/90 mb-1">First Name</label>
                     <div className="relative">
                       <User size={18} className="absolute left-3 top-3 text-white/70" />
                       <input
                         type="text"
-                        className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                        className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                         placeholder="John"
                       />
                     </div>
@@ -136,7 +136,7 @@ const CheckoutPage = () => {
                       <User size={18} className="absolute left-3 top-3 text-white/70" />
                       <input
                         type="text"
-                        className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                        className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                         placeholder="Doe"
                       />
                     </div>
@@ -149,7 +149,7 @@ const CheckoutPage = () => {
                     <Mail size={18} className="absolute left-3 top-3 text-white/70" />
                     <input
                       type="email"
-                      className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                      className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                       placeholder="john.doe@example.com"
                     />
                   </div>
@@ -161,7 +161,7 @@ const CheckoutPage = () => {
                     <Phone size={18} className="absolute left-3 top-3 text-white/70" />
                     <input
                       type="tel"
-                      className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                      className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                       placeholder="(555) 123-4567"
                     />
                   </div>
@@ -173,25 +173,25 @@ const CheckoutPage = () => {
                     <MapPin size={18} className="absolute left-3 top-3 text-white/70" />
                     <input
                       type="text"
-                      className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                      className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                       placeholder="123 Main St"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                  <div className="sm:col-span-1">
                     <label className="block text-sm font-medium text-white/90 mb-1">City</label>
                     <input
                       type="text"
-                      className="w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                      className="w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                       placeholder="New York"
                     />
                   </div>
-                  <div>
+                  <div className="sm:col-span-1">
                     <label className="block text-sm font-medium text-white/90 mb-1">State</label>
                     <div className="relative">
-                      <select className="w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white appearance-none">
+                      <select className="w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white appearance-none">
                         <option>New York</option>
                         <option>California</option>
                         <option>Texas</option>
@@ -199,11 +199,11 @@ const CheckoutPage = () => {
                       <ChevronDown size={18} className="absolute right-3 top-3 text-white/70 pointer-events-none" />
                     </div>
                   </div>
-                  <div>
+                  <div className="sm:col-span-1">
                     <label className="block text-sm font-medium text-white/90 mb-1">ZIP Code</label>
                     <input
                       type="text"
-                      className="w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                      className="w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                       placeholder="10001"
                     />
                   </div>
@@ -213,7 +213,7 @@ const CheckoutPage = () => {
                   <label className="block text-sm font-medium text-white/90 mb-1">Delivery Instructions (Optional)</label>
                   <textarea
                     rows={3}
-                    className="w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                    className="w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                     placeholder="Add any special delivery instructions here..."
                   ></textarea>
                 </div>
@@ -235,7 +235,7 @@ const CheckoutPage = () => {
 
             {/* Payment Form */}
             {activeTab === "payment" && (
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-6 mb-6 border border-white/15">
+              <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-5 md:p-6 mb-6 border border-white/15">
                 <h2 className="text-lg font-semibold text-white mb-6">Payment Method</h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -285,7 +285,7 @@ const CheckoutPage = () => {
                           type="text"
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
-                          className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                          className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                           placeholder="1234 5678 9012 3456"
                         />
                       </div>
@@ -300,7 +300,7 @@ const CheckoutPage = () => {
                             type="text"
                             value={expiryDate}
                             onChange={(e) => setExpiryDate(e.target.value)}
-                            className="pl-10 w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                            className="pl-10 w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                             placeholder="MM/YY"
                           />
                         </div>
@@ -311,7 +311,7 @@ const CheckoutPage = () => {
                           type="text"
                           value={cvv}
                           onChange={(e) => setCvv(e.target.value)}
-                          className="w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                          className="w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                           placeholder="123"
                         />
                       </div>
@@ -323,7 +323,7 @@ const CheckoutPage = () => {
                         type="text"
                         value={nameOnCard}
                         onChange={(e) => setNameOnCard(e.target.value)}
-                        className="w-full px-4 py-2 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white"
+                        className="w-full px-4 py-2.5 bg-white/5 border border-white/15 rounded-lg focus:ring-2 focus:ring-emerald-300 focus:border-emerald-300 text-white placeholder-white/50"
                         placeholder="John Doe"
                       />
                     </div>
@@ -352,7 +352,7 @@ const CheckoutPage = () => {
             )}
 
             {/* Cart Items (Mobile) */}
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-6 lg:hidden border border-white/15 mb-6">
+            <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-5 md:p-6 lg:hidden border border-white/15 mb-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-white flex items-center">
                   <ShoppingBag size={24} className="mr-3 text-emerald-300" />
@@ -378,14 +378,14 @@ const CheckoutPage = () => {
                           className="w-20 h-20 md:w-24 md:h-24 object-cover rounded-xl border-2 border-emerald-300/60 shadow-lg"
                         />
 
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-start mb-2">
-                            <div>
-                              <h3 className="font-semibold text-white text-lg">
+                            <div className="truncate mr-2">
+                              <h3 className="font-semibold text-white text-lg truncate">
                                 {item.name}
                               </h3>
                             </div>
-                            <div className="flex items-center bg-purple-800/70 px-3 py-1 rounded-full backdrop-blur-sm">
+                            <div className="flex items-center bg-purple-800/70 px-3 py-1 rounded-full backdrop-blur-sm flex-shrink-0">
                               <Star
                                 size={14}
                                 className="text-amber-300 fill-current mr-1"
@@ -397,11 +397,11 @@ const CheckoutPage = () => {
                           </div>
 
                           {item.customizations && item.customizations.length > 0 && (
-                            <div className="mb-3">
+                            <div className="mb-3 flex flex-wrap gap-2">
                               {item.customizations.map((custom, index) => (
                                 <span
                                   key={index}
-                                  className="inline-block bg-purple-800/70 text-amber-300 text-xs px-3 py-1 rounded-full mr-2 mb-1 border border-emerald-300/40"
+                                  className="inline-block bg-purple-800/70 text-amber-300 text-xs px-3 py-1 rounded-full border border-emerald-300/40"
                                 >
                                   {custom}
                                 </span>
@@ -474,7 +474,7 @@ const CheckoutPage = () => {
             </div>
 
             {/* Navigation Buttons */}
-            <div className="flex justify-between mt-6">
+            <div className="flex flex-col-reverse sm:flex-row justify-between gap-4 mt-6">
               <button className="px-6 py-3 border border-white/30 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors">
                 Back to Cart
               </button>
@@ -492,7 +492,7 @@ const CheckoutPage = () => {
             <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-6 sticky top-6 border border-white/15">
               <h2 className="text-lg font-semibold text-white mb-4">Order Summary</h2>
               
-              <div className="border-b border-white/15 pb-4 mb-4">
+              <div className="border-b border-white/15 pb-4 mb-4 max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-purple-600 scrollbar-track-transparent">
                 {cartItems.map((item) => (
                   <div key={item.id} className="flex items-center justify-between py-3">
                     <div className="flex items-center">
