@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Img from "../assets/image/pizza2.png";
 import {
   Star,
+  Clock,
   Plus,
   Minus,
   Heart,
@@ -14,6 +15,8 @@ import {
 import ReviewSection from "../components/Review";
 import ProductList from "../components/Product";
 import ToppingsCard from "./Topping";
+import axios from "axios";
+import { useParams } from "react-router";
 
 function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
@@ -21,6 +24,10 @@ function ProductDetail() {
   const [selectedCrust, setSelectedCrust] = useState("original");
   const [isFavorite, setIsFavorite] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
+
+  let [newproduct, setNewProduct] = useState(null);
+  let [newimages, setnewimages] = useState([]);
+
   const slides = [
     {
       title: "PRODUCT NAME 1",
@@ -97,21 +104,52 @@ function ProductDetail() {
       fat: "32g",
     },
   };
+  const { id } = useParams();
+  useEffect(() => {
+    if (!id) return;
+    axios
+      .get(`http://localhost:8000/api/Products/${id}`)
+      .then((res) => {
+        setNewProduct(res.data.data);
+        setnewimages(res.data.data.images || [])
+      })
+      .catch((err) => console.error("Error fetching product:", err));
+  }, [id]);
 
-  const selectedSizeObj = product.sizes.find(
-    (size) => size.id === selectedSize
-  );
-  const selectedCrustObj = product.crusts.find(
-    (crust) => crust.id === selectedCrust
-  );
-  const basePrice = selectedSizeObj?.price || product.price;
-  const totalPrice = (basePrice + selectedCrustObj.price) * quantity;
+  useEffect(() => {
+    if (newproduct) {
+      console.log("Updated product state:", newproduct);
+        console.log(newimages)
+    }
+  }, [newproduct]);
+
+  // Selected size + crust objects (from static product, for fallback)
+  const selectedSizeObj = product.sizes.find((s) => s.id === selectedSize);
+  const selectedCrustObj = product.crusts.find((c) => c.id === selectedCrust);
+
+  // ✅ Base price logic: Prefer backend price if available
+  const basePrice = newproduct
+    ? newproduct.discounted_price ?? newproduct.base_price
+    : selectedSizeObj?.price || 0;
+
+  const crustPrice = selectedCrustObj ? selectedCrustObj.price : 0;
+
+  const totalPrice = (basePrice + crustPrice) * quantity;
+  // const selectedSizeObj = product.sizes.find((s) => s.id === selectedSize);
+  // const selectedCrustObj = product.crusts.find((c) => c.id === selectedCrust);
+
+  // const basePrice = selectedSizeObj
+  //   ? selectedSizeObj.base_price
+  //   : newproduct?.base_price;
+  // const crustPrice = selectedCrustObj ? selectedCrustObj.price : 0;
+
+  // const totalPrice = (basePrice + crustPrice) * quantity;
 
   return (
     <div className="min-h-screen text-white overflow-hidden">
       {/* Navigation */}
-      <nav className=" md:hidden fixed w-full top-0 z-30 bg-gradient-to-b from-[#1E1B38] to-[#1E1B38]/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between">
-        <div><img src={Img} className="h-9 w-9 rounded-full" alt="" /></div>
+      <nav className=" md:hidden sticky top-0 z-30 bg-gradient-to-b from-[#1E1B38] to-[#1E1B38]/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between">
+        <div></div>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setIsFavorite(!isFavorite)}
@@ -138,17 +176,17 @@ function ProductDetail() {
           {/* ROTATING CIRCLE */}
           <div
             className="absolute custome-postion -top-[20%] w-[700px] h-[700px] md:h-[900px] md:w-[900px] lg:h-[1200px] rounded-full transition-transform duration-700 ease-in-out"
-            style={{ transform: `rotate(${rotate}deg)` }}
+            style={{ transform: ` rotate(${rotate}deg) ` }}
           >
-            {slides.map((slide, i) => (
+            {newimages.map((slide, i) => (
               <div
                 key={i}
                 className="absolute w-full h-full flex justify-center items-start z-10"
-                style={{ transform: `rotate(${i * rotateAdd}deg)` }}
+                style={{ transform: ` rotate(${i * rotateAdd}deg) ` }}
               >
                 <img
-                  src={slide.img}
-                  alt={slide.title}
+                  src={slide.url}
+                  alt={slide.id}
                   className={`lg:rotate-180 w-60 h-60 md:w-70 md:h-70 lg:w-80 lg:h-80 rounded-full object-cover transition-all duration-700 rotate-90 ${
                     active === i ? "" : ""
                   }`}
@@ -164,11 +202,16 @@ function ProductDetail() {
             <div className="flex flex-col gap-5 lg:gap-11">
               {/* Category + Name */}
               <div>
-                <span className="inline-block bg-orange-500/10 text-orange-400 font-medium text-xs px-3 py-1 rounded-full">
-                  {product.category}
-                </span>
+                {newproduct ? (
+                  <span className="inline-block bg-orange-500/10 text-orange-400 font-medium text-xs px-3 py-1 rounded-full">
+                    {newproduct?.category}
+                  </span>
+                ) : (
+                  <span>Loading...</span>
+                )}
+
                 <h1 className="text-2xl font-bold mt-2 mb-3 text-white">
-                  {product.name}
+                  {newproduct?.name}
                 </h1>
 
                 {/* Rating */}
@@ -194,8 +237,10 @@ function ProductDetail() {
 
               {/* Price */}
               <div className="text-3xl font-extrabold text-orange-400">
-                <sub className="text-primary">$</sub>
-                {product.sizes.find((s) => s.id === selectedSize)?.price ?? ""}
+                <sup className="text-primary">₹ </sup>
+                {newproduct
+                  ? newproduct.discounted_price ?? newproduct.base_price
+                  : product.sizes.find((s) => s.id === selectedSize)?.price}
               </div>
 
               {/* Slice Info */}
@@ -268,7 +313,7 @@ function ProductDetail() {
                   >
                     <div className="font-medium text-sm">{crust.name}</div>
                     <div className="text-orange-400 font-semibold text-sm mt-2">
-                      {crust.price > 0 ? `+$${crust.price}` : "Free"}
+                      {crust.price > 0 ? +$${crust.price} : "Free"}
                     </div>
                   </button>
                 ))}
@@ -280,7 +325,7 @@ function ProductDetail() {
                 Descrption
               </h3>
               <p className="text-gray-300 text-sm leading-relaxed">
-                {product.description}
+                {newproduct?.description}
               </p>
               {/* Quantity and Add to Cart - Sticky Bottom */}
               <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#1E1B38] to-transparent backdrop-blur-sm p-4 border-t border-white/10 md:static md:bg-none md:border-t-0 md:backdrop-blur-none">
@@ -308,7 +353,7 @@ function ProductDetail() {
                     </div>
                     <div className="text-right">
                       <div className="text-xl font-bold text-orange-400">
-                        ${totalPrice.toFixed(2)}
+                        ₹{totalPrice.toFixed(2)}
                       </div>
                     </div>
                   </div>
