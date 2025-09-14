@@ -168,6 +168,9 @@ const SignIn = () => {
                     <input
                       id="password"
                       type={showPassword ? "text" : "password"}
+                      name="password"
+                      value={formData.password}
+                      onChange={handleInputChange}
                       placeholder="Password"
                       name="password"
                        value={formData.password}

@@ -77,6 +77,15 @@ const ProductCard = ({ product }) => {
     }
   };
 
+  const goToDetails = () => {
+  navigate(`/Product/details/${product.id}`, { 
+    state: { 
+      productId: product.id, 
+      cate_id: product.cate_id   // ✅ category id add
+    } 
+  });
+};
+
   return (
     <div
       className="w-full bg-[#FAFAFA] rounded-2xl p-1 
@@ -116,7 +125,7 @@ const ProductCard = ({ product }) => {
         </AnimatePresence>
       </motion.button>
 
-      <div className="h-40 w-full overflow-hidden rounded-xl">
+      <div className="h-40 w-full overflow-hidden rounded-xl"   onClick={goToDetails}>
         <img
           src={
             product.image
