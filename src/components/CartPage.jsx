@@ -42,20 +42,20 @@ const CartPage = () => {
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const userId = localStorage.getItem("user_id"); // 👈 make sure you store user_id at login
+        const userId = localStorage.getItem("user_id");
         const response = await axios.get(
           `http://localhost:8000/api/cart/user/${userId}`,
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
           }
         );
 
         console.log(response);
 
-        // Laravel returns products with relation -> transform for frontend
-        const items = response.data.map((item) => ({
+        // Use response.data.cartItems
+        const items = (response.data.cartItems || []).map((item) => ({
           id: item.id,
           name: item.product.name,
           price: item.product.base_price,
@@ -84,7 +84,9 @@ const CartPage = () => {
         `http://localhost:8000/api/cart/update/${id}`, // ✅ slash before id
         { quantity: newQuantity },
         {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
         }
       );
 
@@ -103,7 +105,9 @@ const CartPage = () => {
       await axios.delete(
         `http://localhost:8000/api/cart/delete/${id}`, // ✅ slash before id
         {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
         }
       );
 

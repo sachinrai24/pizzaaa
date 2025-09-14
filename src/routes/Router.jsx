@@ -12,7 +12,6 @@ import CheckoutPage from "../layouts/CheckoutPage";
 import Cart from "../pages/Cart";
 import ProductFilterPage from "../pages/ProductFilterPage";
 import Profile from "../pages/Profile";
-import Notification from "../pages/Notification";
 import Offers from "../pages/Offers";
 
 

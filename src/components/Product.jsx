@@ -5,94 +5,72 @@ import { motion, AnimatePresence } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router";
+import api from "./Api/Api";
 
 const ProductCard = ({ product }) => {
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
+  const checkCartStatus = async (productId) => {
+    try {
+      const token = localStorage.getItem("authToken"); // if using Sanctum token
+      const res = await axios.get(
+        `http://localhost:8000/api/cart/check/${productId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      console.log(res.data); // { in_cart: true/false }
+    } catch (err) {
+      console.error("Error checking cart:", err.response?.data || err);
+    }
+  };
+
+  useEffect(() => {
+    checkCartStatus();
+  }, [product.id]);
+
   const handleAdd = async () => {
-    setAdded(!added);
+    if (isLoading) return;
+
+    setIsLoading(true);
 
     try {
       if (!added) {
-        // ✅ Add to cart API
-        const response = await axios.post(
-          "http://localhost:8000/api/cart/createdata",
-          {
-            user_id: localStorage.getItem("user_id"),
-            product_id: product.id,
-            quantity: 1,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-          }
-        );
-
-        toast.success(`${product.name} added to cart! 🛒`, {
-          style: {
-            borderRadius: "14px",
-            background: "rgba(30, 27, 56, 0.85)",
-            color: "#F5F5F5",
-            backdropFilter: "blur(10px)",
-            border: "1px solid rgba(255, 167, 38, 0.4)",
-            fontWeight: "600",
-          },
-          iconTheme: {
-            primary: "#FFA726",
-            secondary: "#1E1B38",
-          },
+        await api.post("/cart/createdata", {
+          user_id: localStorage.getItem("user_id"),
+          product_id: product.id,
+          quantity: 1,
         });
+
+        toast.success(`${product.name} added to cart! 🛒`);
       } else {
-        // ❌ Remove from cart API
-        const response = await axios.delete(
-          `http://localhost:8000/api/cart/${product.id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-          }
-        );
-
-        toast.error(`${product.name} removed from cart`, {
-          style: {
-            borderRadius: "14px",
-            background: "rgba(30, 27, 56, 0.50)",
-            color: "#F5F5F5",
-            backdropFilter: "blur(10px)",
-            border: "1px solid rgba(239, 83, 80, 0.8)",
-            fontWeight: "600",
-          },
-          iconTheme: {
-            primary: "#EF5350",
-            secondary: "#1E1B38",
-          },
-        });
+        await api.delete(`/cart/delete/${product.id}`);
+        toast.error(`${product.name} removed from cart`);
       }
+
+      await checkCartStatus();
     } catch (error) {
       console.error("Cart API error:", error.response?.data || error.message);
       toast.error("Something went wrong with cart!");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const goToDetails = () => {
-  navigate(`/Product/details/${product.id}`, { 
-    state: { 
-      productId: product.id, 
-      cate_id: product.cate_id   // ✅ category id add
-    } 
-  });
-};
+    navigate(`/Product/details/${product.id}`, {
+      state: {
+        productId: product.id,
+        cate_id: product.cate_id,
+      },
+    });
+  };
 
   return (
-    <div
-      className="w-full bg-[#FAFAFA] rounded-2xl p-1 
-      border border-gray-200 
-      transition-all duration-300 
-      relative group hover:shadow-lg"
-    >
+    <div className="w-full bg-[#FAFAFA] rounded-2xl p-1 border border-gray-200 transition-all duration-300 relative group hover:shadow-lg">
       <motion.button
         onClick={() => setLiked(!liked)}
         whileTap={{ scale: 0.8 }}
@@ -125,7 +103,10 @@ const ProductCard = ({ product }) => {
         </AnimatePresence>
       </motion.button>
 
-      <div className="h-40 w-full overflow-hidden rounded-xl"   onClick={goToDetails}>
+      <div
+        className="h-40 w-full overflow-hidden rounded-xl"
+        onClick={goToDetails}
+      >
         <img
           src={
             product.image
@@ -156,40 +137,33 @@ const ProductCard = ({ product }) => {
         </div>
 
         <div className="mt-3 flex items-center justify-between">
-          <span
-            className="px-3 py-1 rounded-full 
-            bg-gradient-to-r from-[#FF9800] to-[#FF5722] 
-            text-white text-sm font-bold shadow-md"
-          >
+          <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF9800] to-[#FF5722] text-white text-sm font-bold shadow-md">
             ${product.base_price}
           </span>
 
           <button
             onClick={handleAdd}
-            className="p-2 bg-gradient-to-r from-[#FFA726] to-[#FFB300] 
-              rounded-full text-white font-bold shadow-md 
-              hover:scale-110 transition-all relative"
+            disabled={isLoading}
+            className={`p-2 bg-gradient-to-r from-[#FFA726] to-[#FFB300] rounded-full text-white font-bold shadow-md hover:scale-110 transition-all relative ${
+              isLoading ? "opacity-50 cursor-not-allowed" : ""
+            }`}
           >
             <AnimatePresence mode="wait" initial={false}>
               {added ? (
                 <motion.span
                   key="check"
-                  initial={{ opacity: 0, scale: 0.5, rotate: -90 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.5, rotate: 90 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex items-center justify-center"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                 >
                   <Check size={18} />
                 </motion.span>
               ) : (
                 <motion.span
                   key="plus"
-                  initial={{ opacity: 0, scale: 0.5, rotate: 90 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.5, rotate: -90 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex items-center justify-center"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                 >
                   <Plus size={18} />
                 </motion.span>
@@ -219,9 +193,7 @@ const ProductList = ({ heading, mode = "home" }) => {
         let response;
 
         if (mode === "filter") {
-          let url = "http://localhost:8000/api/category/product/filter";
-          const query = new URLSearchParams();
-
+          let query = new URLSearchParams();
           if (categoryId) query.set("category_id", categoryId);
           if (searchParams.get("min_price"))
             query.set("min_price", searchParams.get("min_price"));
@@ -234,9 +206,11 @@ const ProductList = ({ heading, mode = "home" }) => {
           if (searchParams.get("search"))
             query.set("search", searchParams.get("search"));
 
-          response = await axios.get(`${url}?${query.toString()}`);
+          response = await api.get(
+            `/category/product/filter?${query.toString()}`
+          );
         } else {
-          response = await axios.get("http://localhost:8000/api/Product");
+          response = await api.get("/Product");
         }
 
         if (!cancel) {

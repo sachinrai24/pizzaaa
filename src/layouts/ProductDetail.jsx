@@ -111,7 +111,8 @@ function ProductDetail() {
       .get(`http://localhost:8000/api/Products/${id}`)
       .then((res) => {
         setNewProduct(res.data.data);
-        setnewimages(res.data.data.images || [])
+        setnewimages(res.data.data.images || []);
+        console.log(res.data.data);
       })
       .catch((err) => console.error("Error fetching product:", err));
   }, [id]);
@@ -119,7 +120,7 @@ function ProductDetail() {
   useEffect(() => {
     if (newproduct) {
       console.log("Updated product state:", newproduct);
-        console.log(newimages)
+      console.log(newimages);
     }
   }, [newproduct]);
 
@@ -407,15 +408,19 @@ function ProductDetail() {
                 Ingredients
               </h3>
               <div className="grid grid-cols-2 gap-2">
-                {product.ingredients.map((ingredient, index) => (
+                {newproduct?.content?.map((ingredient, index) => (
                   <div
                     key={index}
                     className="flex items-center text-sm text-gray-300"
                   >
                     <div className="w-1.5 h-1.5 bg-orange-400 rounded-full mr-2"></div>
-                    {ingredient}
+                    {ingredient.name ? ingredient.name : ingredient}
                   </div>
-                ))}
+                )) || (
+                  <p className="text-gray-400 text-sm">
+                    Loading ingredients...
+                  </p>
+                )}
               </div>
             </div>
 

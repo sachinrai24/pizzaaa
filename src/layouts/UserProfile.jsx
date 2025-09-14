@@ -1,22 +1,28 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Edit } from "lucide-react";
 
 const UserProfile = () => {
   const [activeTab, setActiveTab] = useState("orders");
   const [profilePic, setProfilePic] = useState(null);
 
-  const userEmail=localStorage.getItem('email');
-  const userName=localStorage.getItem('name');
-  const userPassword=localStorage.getItem('password');
-  console.log(userEmail, userName, userPassword);
-
-  const user = {
-    name: userName,
+  const [user, setUser] = useState({
+    name: "",
+    email: "",
     joinedDate: "January 2022",
     deliveryAddress: "123 Main St, Apt 4B, San Francisco, CA 94110",
-    email: userEmail,
     phone: "(555) 123-4567",
-  };
+  });
+
+  useEffect(() => {
+    const name = localStorage.getItem("name") || "No Name";
+    const email = localStorage.getItem("email") || "No Email";
+    setUser((prev) => ({
+      ...prev,
+      name,
+      email,
+    }));
+    console.log(user);
+  }, []);
 
   const orders = [
     {
@@ -46,12 +52,14 @@ const UserProfile = () => {
   };
 
   // Get initials if no pic
-  const getInitials = (name) =>
-    name
+  const getInitials = (name) => {
+    if (!name) return "NN";
+    return name
       .split(" ")
       .map((n) => n[0])
       .join("")
       .toUpperCase();
+  };
 
   return (
     <div className="min-h-screen mt-5 text-[#F5F5F5]">
@@ -105,9 +113,7 @@ const UserProfile = () => {
 
           {/* User Name */}
           <div>
-            <h2 className="text-2xl font-bold text-[#F5F5F5]">
-              {user.name}
-            </h2>
+            <h2 className="text-2xl font-bold text-[#F5F5F5]">{user.name}</h2>
             <p className="text-sm text-[#FFB300] mt-1">
               Member since {user.joinedDate}
             </p>
@@ -162,8 +168,7 @@ const UserProfile = () => {
               key={tab}
               className="flex-1 py-3 px-4 font-semibold text-sm rounded-lg transition-all"
               style={{
-                backgroundColor:
-                  activeTab === tab ? "#FFA726" : "transparent",
+                backgroundColor: activeTab === tab ? "#FFA726" : "transparent",
                 color: activeTab === tab ? "#1E1B38" : "#F5F5F5",
               }}
               onClick={() => setActiveTab(tab)}
@@ -198,7 +203,10 @@ const UserProfile = () => {
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-4 w-4"
                         style={{
-                          color: i < Math.floor(order.rating) ? "#FFB300" : "#5F4B8B",
+                          color:
+                            i < Math.floor(order.rating)
+                              ? "#FFB300"
+                              : "#5F4B8B",
                         }}
                         viewBox="0 0 20 20"
                         fill="currentColor"
