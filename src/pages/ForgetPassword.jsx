@@ -2,15 +2,29 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Ring from "../context/Ring";
 import Mailbox from "../assets/image/mailbox.webp";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import axios from "axios";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Trigger password reset logic
-    console.log("Reset password link sent to:", email);
+
+    try {
+      const response = await axios.post("http://localhost:8000/api/user/forgot-password", { email });
+
+
+      if (response.data.success) {
+        alert(response.data.message);
+      } else {
+        alert(response.data.message);
+      }
+    } catch (error) {
+      console.error(error);
+      alert(error);
+    }
   };
 
   return (
@@ -35,7 +49,11 @@ const ForgotPassword = () => {
             >
               What&apos;s your email?
               <picture>
-                <img src={Mailbox} className="h-8 w-8 ml-3 inline" alt={Mailbox} />
+                <img
+                  src={Mailbox}
+                  className="h-8 w-8 ml-3 inline"
+                  alt={Mailbox}
+                />
               </picture>
             </motion.h1>
 
@@ -60,7 +78,11 @@ const ForgotPassword = () => {
             </p>
 
             <div className="flex justify-center items-center px-4">
-              <form className="w-full max-w-md space-y-6" onSubmit={handleSubmit}>
+              <form 
+              method="post"
+                className="w-full max-w-md space-y-6"
+                onSubmit={handleSubmit}
+              >
                 <div>
                   <input
                     type="email"

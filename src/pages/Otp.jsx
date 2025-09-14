@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Voltage from "../assets/image/voltage.png";
 import { useNavigate } from "react-router";
 import axios from "axios";
+import { useNotification } from "../components/NotificationProvider";
 
 const Otp = () => {
   const [otp, setOtp] = useState(new Array(6).fill(""));
@@ -13,17 +14,18 @@ const Otp = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const inputRefs = useRef([]);
   const navigate = useNavigate();
+  const { showNotification } = useNotification();
 
   const handleSubmit = async () => {
     const otpCode = otp.join("");
     const email = localStorage.getItem("email");
-    
+
     // Check if OTP is complete
     if (otpCode.length !== 6) {
       setErrorMessage("Please enter a complete 6-digit OTP");
       return;
     }
-    
+
     setIsSubmitting(true);
     setErrorMessage("");
 
@@ -37,7 +39,12 @@ const Otp = () => {
       );
 
       if (response.data.message) {
-        alert("OTP verified successfully!");
+        showNotification({
+          type: "success",
+          title: "success!",
+          message: response.data.message,
+          duration: 5000,
+        });
         localStorage.removeItem("otpEndTime");
         navigate("/sign-in");
       }
@@ -76,11 +83,11 @@ const Otp = () => {
       el.value = "";
       return;
     }
-    
+
     const newOtp = [...otp];
     newOtp[index] = el.value;
     setOtp(newOtp);
-    
+
     // Auto-focus to next input
     if (el.value && index < 5) {
       inputRefs.current[index + 1]?.focus();
@@ -105,13 +112,13 @@ const Otp = () => {
     e.preventDefault();
     const pasteData = e.clipboardData.getData("text").slice(0, 6);
     if (!/^\d+$/.test(pasteData)) return;
-    
+
     const newOtp = [...otp];
     pasteData.split("").forEach((digit, i) => {
       if (i < 6) newOtp[i] = digit;
     });
     setOtp(newOtp);
-    
+
     // Focus on the last input
     const lastIndex = Math.min(pasteData.length - 1, 5);
     inputRefs.current[lastIndex]?.focus();
@@ -119,20 +126,20 @@ const Otp = () => {
 
   const handleResend = async () => {
     if (!canResend) return;
-    
+
     const email = localStorage.getItem("email");
     if (!email) {
       setErrorMessage("Email not found. Please try registering again.");
       return;
     }
-    
+
     try {
       setCanResend(false);
       const response = await axios.post(
         "http://localhost:8000/api/user/resend-otp",
         { email }
       );
-      
+
       if (response.data.message) {
         // Start 2-minute countdown
         const endTime = Date.now() + 2 * 60 * 1000;
@@ -172,14 +179,25 @@ const Otp = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (errorMessage) {
+      showNotification({
+        type: "error",
+        title: "Error!",
+        message: errorMessage,
+        duration: 5000,
+      });
+    }
+  }, [errorMessage]);
+
   // Get masked email from localStorage
   const getMaskedEmail = () => {
     const email = localStorage.getItem("email") || "";
     if (!email) return "your email";
-    
+
     const [username, domain] = email.split("@");
     if (username.length <= 2) return `***@${domain}`;
-    
+
     return `${username[0]}***${username.slice(-1)}@${domain}`;
   };
 
@@ -219,13 +237,7 @@ const Otp = () => {
               <br className="hidden lg:block md:block" />
               Please enter the code in the box below to continue.
             </motion.p>
-            
-            {errorMessage && (
-              <div className="mb-4 p-2 bg-red-500/20 text-red-300 rounded-md">
-                {errorMessage}
-              </div>
-            )}
-            
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();

@@ -7,8 +7,6 @@ const UserProfile = () => {
 
   const userEmail=localStorage.getItem('email');
   const userName=localStorage.getItem('name');
-  const userPassword=localStorage.getItem('password');
-  console.log(userEmail, userName, userPassword);
 
   const user = {
     name: userName,
@@ -52,7 +50,6 @@ const UserProfile = () => {
       .map((n) => n[0])
       .join("")
       .toUpperCase();
-
   return (
     <div className="min-h-screen mt-5 text-[#F5F5F5]">
       {/* Profile Card */}

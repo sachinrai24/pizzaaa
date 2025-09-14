@@ -5,35 +5,85 @@ import Hand from "../assets/image/hand.png";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router";
 import axios from "axios";
+import GlassBackButton from "../components/GlassBackButton";
+import { useNotification } from "../components/NotificationProvider";
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const togglePassword = () => setShowPassword((prev) => !prev);
   const navigate = useNavigate();
+  const { showNotification } = useNotification();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const userData = {
-      name: e.target.name?.value,
-      email: e.target.email?.value,
-      password: e.target.password?.value,
-    };
-
-    console.log(userData);
-    localStorage.setItem("email", userData.email);
-    localStorage.setItem("name", userData.name);
-    localStorage.setItem("password", userData.password);
-
-    try {
-      const response = await axios.post(
-        "http://localhost:8000/api/user/register",
-        userData
-      );
-      navigate("/verify-otp");
-    } catch (error) {
-      console.error("Signup failed:", error.response?.data || error.message);
-    }
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  const userData = {
+    name: e.target.name?.value,
+    email: e.target.email?.value,
+    password: e.target.password?.value,
   };
+
+  try {
+    const response = await axios.post(
+      "http://localhost:8000/api/user/register",
+      userData
+    );
+
+    if (response.data.message) {
+      localStorage.setItem("email", userData.email);
+      localStorage.setItem("name", userData.name);
+      showNotification({
+        type: "success",
+        title: "Success!",
+        message: response.data.message,
+        duration: 3000,
+      });
+      navigate("/verify-otp");
+    } else {
+      showNotification({
+        type: "error",
+        title: "Error!",
+        message: response.data?.message || "OTP was not sent.",
+        duration: 3000,
+      });
+    }
+  } catch (error) {
+    console.error("Signup failed:", error.response?.data);
+
+    const errors = error.response?.data?.errors;
+    const singleMessage = "Something went wrong. Please try again later.";
+
+    if (errors && Object.keys(errors).length > 0) {
+      Object.values(errors).forEach((errItem, indexField) => {
+        const messages = Array.isArray(errItem) ? errItem : [errItem];
+        messages.forEach((msg, indexMsg) => {
+          setTimeout(() => {
+            showNotification({
+              type: "error",
+              title: "Error!",
+              message: msg,
+              duration: 4000,
+            });
+          }, (indexField * 500 + indexMsg * 500));
+        });
+      });
+    } else if (singleMessage) {
+      showNotification({
+        type: "error",
+        title: "Error!",
+        message: singleMessage,
+        duration: 4000,
+      });
+    } else {
+      showNotification({
+        type: "error",
+        title: "Error!",
+        message: "Something went wrong!",
+        duration: 4000,
+      });
+    }
+  }
+};
+
 
   return (
     <>
@@ -93,6 +143,7 @@ const Signup = () => {
                     <input
                       type="text"
                       id="name"
+                      required
                       name="name"
                       placeholder="Name"
                       className="w-full pl-10 pr-4 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
@@ -104,6 +155,7 @@ const Signup = () => {
                     <input
                       id="email"
                       type="email"
+                      required
                       name="email"
                       placeholder="Email"
                       className="w-full pl-10 pr-4 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
@@ -114,6 +166,7 @@ const Signup = () => {
                   <div className="relative">
                     <input
                       id="password"
+                      required
                       type={showPassword ? "text" : "password"}
                       placeholder="Password"
                       name="password"
@@ -130,7 +183,8 @@ const Signup = () => {
                   </div>
 
                   {/* Submit Button */}
-                  <div className="flex justify-center pt-2">
+                  <div className="flex justify-between pt-2">
+                    <GlassBackButton />
                     <motion.button
                       type="submit"
                       className="w-full sm:w-auto bg-[#8370e4] rounded-xl text-white px-6 py-3 text-sm sm:text-base font-semibold shadow-md lg:w-70"
