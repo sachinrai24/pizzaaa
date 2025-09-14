@@ -61,7 +61,7 @@ const ProductCard = ({ product }) => {
   };
 
   const goToDetails = () => {
-    navigate(`/Product/details/${product.id}`, {
+    navigate(`/product/details/${product.id}`, {
       state: {
         productId: product.id,
         cate_id: product.cate_id,

@@ -14,14 +14,16 @@ const UserProfile = () => {
   });
 
   useEffect(() => {
-    const name = localStorage.getItem("name") || "No Name";
-    const email = localStorage.getItem("email") || "No Email";
-    setUser((prev) => ({
-      ...prev,
-      name,
-      email,
-    }));
-    console.log(user);
+    const userData = localStorage.getItem("user");
+
+    if (userData) {
+      const parsedUser = JSON.parse(userData);
+      setUser((prev) => ({
+        ...prev,
+        name: parsedUser.name || "No Name",
+        email: parsedUser.email || "No Email",
+      }));
+    }
   }, []);
 
   const orders = [
