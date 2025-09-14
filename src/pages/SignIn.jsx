@@ -5,12 +5,13 @@ import Hand from "../assets/image/hand.png";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import GlassBackButton from "../components/GlassBackButton";
 
 const SignIn = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
-    password: ""
+    password: "",
   });
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -20,11 +21,11 @@ const SignIn = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
-    
+
     // Clear error when user starts typing
     if (errorMessage) {
       setErrorMessage("");
@@ -33,12 +34,8 @@ const SignIn = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
     
-    // Basic validation
-    if (!formData.email || !formData.password) {
-      setErrorMessage("Please fill in all fields");
-      return;
-    }
 
     if (!/\S+@\S+\.\S+/.test(formData.email)) {
       setErrorMessage("Please enter a valid email address");
@@ -53,7 +50,7 @@ const SignIn = () => {
         "http://localhost:8000/api/user/login",
         {
           email: formData.email,
-          password: formData.password
+          password: formData.password,
         }
       );
 
@@ -61,18 +58,14 @@ const SignIn = () => {
         // Store token in localStorage
         localStorage.setItem("authToken", response.data.token);
         localStorage.setItem("user", JSON.stringify(response.data.user));
-        localStorage.setItem("user_id", response.data.user.id); 
-       
-        
+        localStorage.setItem("user_id", response.data.user.id);
+
         // Redirect to admin dashboard or home page
-        navigate("/home");
+        navigate("/");
       }
     } catch (error) {
-      console.error(
-        "Login failed:",
-        error.response?.data || error.message
-      );
-      
+      console.error("Login failed:", error.response?.data || error.message);
+
       // Handle different error scenarios
       if (error.response?.status === 404) {
         setErrorMessage("User not found. Please check your email or sign up.");
@@ -125,13 +118,13 @@ const SignIn = () => {
               >
                 Sign in to continue your journey with us
               </motion.p>
-              
+
               {errorMessage && (
                 <div className="mb-4 p-3 bg-red-500/20 text-red-300 rounded-lg text-sm">
                   {errorMessage}
                 </div>
               )}
-              
+
               <p className="text-gray-500 text-sm mb-8">
                 Don&apos;t have an account?{" "}
                 <Link
@@ -143,7 +136,10 @@ const SignIn = () => {
               </p>
 
               <div className="flex justify-center items-center px-4">
-                <form className="w-full max-w-md space-y-4" onSubmit={handleLogin}>
+                <form
+                  className="w-full max-w-md space-y-4"
+                  onSubmit={handleLogin}
+                >
                   {/* Email Input */}
                   <div>
                     <input
@@ -158,34 +154,40 @@ const SignIn = () => {
                   </div>
 
                   {/* Password Input with Eye Toggle */}
-                  
+
                   <div className="relative">
                     <p className="text-right text-sm text-gray-400 mb-2">
-                    <Link
-                      to="/forgot-password"
-                      className="text-blue-600 hover:underline font-medium"
-                    >
-                      Forgot Password?
-                    </Link>
-                  </p>
+                      <Link
+                        to="/forgot-password"
+                        className="text-blue-600 hover:underline font-medium"
+                      >
+                        Forgot Password?
+                      </Link>
+                    </p>
+
                     <input
+                      id="password"
                       type={showPassword ? "text" : "password"}
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
                       placeholder="Password"
-                      className="w-full pl-10 pr-10 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
+                      className="w-full pl-10 pr-12 py-3 text-sm sm:text-base rounded-2xl text-white bg-white/10 backdrop-blur-md placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
-                    <div
+
+                    {/* Eye Icon - perfectly vertically centered */}
+                    <button
+                      type="button"
                       onClick={togglePassword}
-                      className="absolute right-3 top-2/3 -translate-y-1/2 cursor-pointer text-white/70 hover:text-white transition"
+                      className="absolute inset-y-0 top-7 right-3 flex items-center text-white/70 hover:text-white transition"
                     >
-                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                    </div>
+                      {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                    </button>
                   </div>
 
                   {/* Submit Button */}
-                  <div className="flex justify-center pt-2">
+                  <div className="flex justify-between pt-2">
+                    <GlassBackButton />
                     <motion.button
                       type="submit"
                       disabled={isLoading}

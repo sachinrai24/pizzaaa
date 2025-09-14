@@ -3,7 +3,6 @@ import CateSwiper from '../components/CateSwiper';
 import ProductList from '../components/Product';
 import CustomSwiper from '../layouts/Swiper';
 import SpecialOffers from '../layouts/Offers';
-import { useState, useEffect, useCallback } from 'react';
 
 const Home = () => {
   
