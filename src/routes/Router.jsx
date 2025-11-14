@@ -12,6 +12,7 @@ import Cart from "../pages/Cart";
 import ProductFilterPage from "../pages/ProductFilterPage";
 import Profile from "../pages/Profile";
 import Offers from "../pages/Offers";
+import Notification from "../pages/Notification"
 
 const Router = () => {
   return (
@@ -22,16 +23,19 @@ const Router = () => {
       <Route path="/sign-in" element={<SignIn />} />
       <Route path="/verify-otp" element={<Otp />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
-
-      {/* Protected Routes */}
-      <Route element={<PrivateRoute />}>
-        <Route path="/home" element={<Home />} />
+       <Route path="/home" element={<Home />} />
         <Route path="/product/details/:id" element={<Product />} />
         <Route path="/carts" element={<Cart />} />
         <Route path="/menu" element={<ProductFilterPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/offers" element={<Offers />} />
+        <Route path="/notifications" element={<Notification />} />
+
+      {/* Protected Routes */}
+      <Route element={<PrivateRoute />}>
+       
+       
       </Route>
     </Routes>
   );

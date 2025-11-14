@@ -1,44 +1,97 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus, X } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 
-const ToppingsCard = () => {
-  const [toppings, setToppings] = useState([]); // API data
+const ToppingsCard = ({ productId, onToppingsUpdate }) => {
+  const [toppings, setToppings] = useState([]);
   const [selectedToppings, setSelectedToppings] = useState([]);
   const [quantities, setQuantities] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [savetopping, setSavetopping] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Fetch toppings from API
+  // Fetch toppings & already saved toppings for this product
   useEffect(() => {
-    axios
-      .get("http://127.0.0.1:8000/api/toppings")
-      .then((res) => {
-        // console.log("API Response:", res.data)/\;
+    const fetchData = async () => {
+      try {
+        setLoading(true);
 
-        // Check if response has "data"
+        // 1. Get all toppings
+        const res = await axios.get("http://localhost:8000/api/toppings");
+        let toppingsData = [];
         if (Array.isArray(res.data)) {
-          setToppings(res.data);
+          toppingsData = res.data;
         } else if (Array.isArray(res.data.data)) {
-          setToppings(res.data.data); // Laravel style: { data: [...] }
-        } else {
-          console.error("Unexpected API response format:", res.data);
+          toppingsData = res.data.data;
         }
-      })
-      .catch((err) => {
-        console.error("Error fetching toppings:", err);
-      });
-  }, []);
+        setToppings(toppingsData);
+
+        // 2. If productId is provided, get already saved toppings for product
+        if (productId) {
+          const savedRes = await axios.get(
+            `http://localhost:8000/api/pizzaAddon/product/${productId}`
+          );
+
+          if (Array.isArray(savedRes.data)) {
+            const saved = savedRes.data;
+
+            // Extract topping ids and quantities
+            const selected = saved.map((item) => item.topping_id);
+            const qty = {};
+            saved.forEach((item) => {
+              qty[item.topping_id] = item.quantity || 1;
+            });
+
+            setSelectedToppings(selected);
+            setQuantities(qty);
+
+            // Notify parent initially
+            if (onToppingsUpdate) {
+              onToppingsUpdate(
+                selected.map((id) => ({
+                  topping_id: id,
+                  quantity: qty[id] || 1,
+                }))
+              );
+            }
+          }
+        }
+
+        setLoading(false);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+        setError("Failed to load toppings");
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [productId]);
 
   // Toggle add/remove topping
   const toggleTopping = (toppingId) => {
+    let newSelectedToppings;
+
     if (selectedToppings.includes(toppingId)) {
-      setSelectedToppings(selectedToppings.filter((id) => id !== toppingId));
+      newSelectedToppings = selectedToppings.filter((id) => id !== toppingId);
       const newQuantities = { ...quantities };
       delete newQuantities[toppingId];
       setQuantities(newQuantities);
     } else {
-      setSelectedToppings([...selectedToppings, toppingId]);
+      newSelectedToppings = [...selectedToppings, toppingId];
       setQuantities({ ...quantities, [toppingId]: 1 });
+    }
+
+    setSelectedToppings(newSelectedToppings);
+
+    if (onToppingsUpdate) {
+      const toppingsData = newSelectedToppings.map((id) => ({
+        topping_id: id,
+        quantity: quantities[id] || 1,
+      }));
+      onToppingsUpdate(toppingsData);
     }
   };
 
@@ -48,11 +101,95 @@ const ToppingsCard = () => {
       toggleTopping(toppingId);
       return;
     }
-    setQuantities({ ...quantities, [toppingId]: newQuantity });
+
+    const newQuantities = { ...quantities, [toppingId]: newQuantity };
+    setQuantities(newQuantities);
+
+    if (onToppingsUpdate) {
+      const toppingsData = selectedToppings.map((id) => ({
+        topping_id: id,
+        quantity: newQuantities[id] || 1,
+      }));
+      onToppingsUpdate(toppingsData);
+    }
   };
+
+  // Save selected toppings to DB
+  const saveToppings = async () => {
+    if (!productId) {
+      toast.error("Product ID is required");
+      return;
+    }
+
+    if (selectedToppings.length === 0) {
+      toast.error("Please select at least one topping");
+      return;
+    }
+
+    const toppingsToSave = selectedToppings.map((toppingId) => ({
+      product_id: productId,
+      topping_id: toppingId,
+      quantity: quantities[toppingId] || 1,
+    }));
+
+    try {
+      setSavetopping(true);
+      
+      // Use Promise.all to wait for all API calls to complete
+      const savePromises = toppingsToSave.map((topping) =>
+        axios.post("http://localhost:8000/api/pizzaAddon/createdata", topping)
+      );
+
+      await Promise.all(savePromises);
+      
+      toast.success("Toppings saved successfully!");
+      
+    } catch (error) {
+      console.error("Error saving toppings:", error);
+      
+      if (error.response?.status === 409) {
+        toast.error("Some toppings are already mapped to this product");
+      } else {
+        toast.error("Failed to save toppings. Please try again.");
+      }
+    } finally {
+      setSavetopping(false);
+    }
+  };
+
+  // --- Loading / Error UI ---
+  if (loading) {
+    return <div className="text-white">Loading toppings...</div>;
+  }
+
+  if (error) {
+    return <div className="text-red-400">{error}</div>;
+  }
 
   return (
     <div className="w-full mx-auto">
+      {/* Add Toaster component to display toast messages */}
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+          success: {
+            style: {
+              background: '#10B981',
+            },
+          },
+          error: {
+            style: {
+              background: '#EF4444',
+            },
+          },
+        }}
+      />
+      
       <h1 className="text-2xl font-bold text-white mb-6 text-left">
         Choose Toppings
       </h1>
@@ -74,9 +211,14 @@ const ToppingsCard = () => {
               {/* Left: image + name + price */}
               <div className="flex items-center gap-4">
                 <img
-                  src={topping.image ? `http://localhost:8000/storage/${topping.image}` : "fallback.png"}
+                  src={
+                    topping.image
+                      ? `http://localhost:8000/storage/${topping.image}`
+                      : "/fallback.png"
+                  }
                   alt={topping.name}
                   className="w-14 h-14 object-cover rounded-lg border border-white/10"
+                  onError={(e) => (e.target.src = "/fallback.png")}
                 />
                 <div>
                   <h3 className="font-semibold text-white">{topping.name}</h3>
@@ -98,7 +240,9 @@ const ToppingsCard = () => {
                       className="flex items-center gap-2 bg-white/10 rounded-full px-2 py-1"
                     >
                       <button
-                        onClick={() => updateQuantity(topping.id, quantity - 1)}
+                        onClick={() =>
+                          updateQuantity(topping.id, quantity - 1)
+                        }
                         className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 transition"
                       >
                         <Minus size={16} className="text-white" />
@@ -109,7 +253,9 @@ const ToppingsCard = () => {
                       </span>
 
                       <button
-                        onClick={() => updateQuantity(topping.id, quantity + 1)}
+                        onClick={() =>
+                          updateQuantity(topping.id, quantity + 1)
+                        }
                         className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 transition"
                       >
                         <Plus size={16} className="text-white" />
@@ -140,6 +286,18 @@ const ToppingsCard = () => {
           );
         })}
       </div>
+
+      {productId && (
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={saveToppings}
+            className="px-6 py-2 bg-orange-500 hover:bg-orange-600 rounded-full font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={selectedToppings.length === 0 || savetopping}
+          >
+            {savetopping ? "Saving..." : "Save Toppings"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -13,18 +13,17 @@ const ProductCard = ({ product }) => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const checkCartStatus = async (productId) => {
+  // ✅ Check if product is in cart
+  const checkCartStatus = async () => {
     try {
-      const token = localStorage.getItem("authToken"); // if using Sanctum token
-      const res = await axios.get(
-        `http://localhost:8000/api/cart/check/${productId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      console.log(res.data); // { in_cart: true/false }
+      const user_id = localStorage.getItem("user_id");
+      if (!user_id) return setAdded(false);
+
+      const res = await api.get(`/cart/check/${product.id}?user_id=${user_id}`);
+      setAdded(res.data.in_cart);
     } catch (err) {
       console.error("Error checking cart:", err.response?.data || err);
+      setAdded(false);
     }
   };
 
@@ -32,58 +31,67 @@ const ProductCard = ({ product }) => {
     checkCartStatus();
   }, [product.id]);
 
+  // ✅ Add/remove cart
   const handleAdd = async () => {
     if (isLoading) return;
-
     setIsLoading(true);
+
+    const user_id = localStorage.getItem("user_id");
+    if (!user_id) {
+      toast.error("Please login to add items to cart");
+      setIsLoading(false);
+      return;
+    }
 
     try {
       if (!added) {
-        await api.post("/cart/createdata", {
-          user_id: localStorage.getItem("user_id"),
+        const payload = {
+          user_id: parseInt(user_id),
           product_id: product.id,
           quantity: 1,
-        });
-
+        };
+        await api.post("/cart/createdata", payload);
+        setAdded(true);
         toast.success(`${product.name} added to cart! 🛒`);
       } else {
-        await api.delete(`/cart/delete/${product.id}`);
-        toast.error(`${product.name} removed from cart`);
+        // Get cart items and delete correct one
+        const cartRes = await api.get(`/cart/user/${user_id}`);
+        const cartItem = cartRes.data.cartItems.find(
+          (i) => i.product_id === product.id
+        );
+        if (cartItem) {
+          await api.delete(`/cart/delete/${cartItem.id}`);
+          setAdded(false);
+          toast.error(`${product.name} removed from cart`);
+        }
       }
-
-      await checkCartStatus();
     } catch (error) {
       console.error("Cart API error:", error.response?.data || error.message);
-      toast.error("Something went wrong with cart!");
+      toast.error(error.response?.data?.message || "Cart action failed!");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const goToDetails = () => {
+  const goToDetails = () =>
     navigate(`/product/details/${product.id}`, {
-      state: {
-        productId: product.id,
-        cate_id: product.cate_id,
-      },
+      state: { productId: product.id, cate_id: product.cate_id },
     });
-  };
 
   return (
-    <div className="w-full bg-[#FAFAFA] rounded-2xl p-1 border border-gray-200 transition-all duration-300 relative group hover:shadow-lg">
+    <div className="w-full bg-[#FAFAFA] rounded-2xl p-1 border border-gray-200 relative group hover:shadow-lg">
       <motion.button
         onClick={() => setLiked(!liked)}
         whileTap={{ scale: 0.8 }}
         className="absolute top-3 right-3 p-2 rounded-full bg-white shadow-md z-10"
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence>
           {liked ? (
             <motion.div
               key="liked"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1.2, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1.2 }}
+              exit={{ scale: 0 }}
               className="flex items-center justify-center"
             >
               <Heart className="h-5 w-5 fill-red-500 text-red-500" />
@@ -91,10 +99,9 @@ const ProductCard = ({ product }) => {
           ) : (
             <motion.div
               key="unliked"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              initial={{ scale: 0.5 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
               className="flex items-center justify-center"
             >
               <Heart className="h-5 w-5 text-gray-400" />
@@ -114,10 +121,8 @@ const ProductCard = ({ product }) => {
               : "/placeholder-product.png"
           }
           alt={product.name}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          onError={(e) => {
-            e.target.src = "/placeholder-product.png";
-          }}
+          className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500"
+          onError={(e) => (e.target.src = "/placeholder-product.png")}
         />
       </div>
 
@@ -125,7 +130,6 @@ const ProductCard = ({ product }) => {
         <h1 className="text-lg font-semibold text-[#1A1A1A] hover:underline line-clamp-1">
           {product.name}
         </h1>
-
         <div className="flex items-center gap-1 mt-1">
           <Star className="h-4 w-4 fill-[#FFB300] text-[#FFB300]" />
           <strong className="text-sm text-[#1A1A1A]">
@@ -140,11 +144,10 @@ const ProductCard = ({ product }) => {
           <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF9800] to-[#FF5722] text-white text-sm font-bold shadow-md">
             ${product.base_price}
           </span>
-
           <button
             onClick={handleAdd}
             disabled={isLoading}
-            className={`p-2 bg-gradient-to-r from-[#FFA726] to-[#FFB300] rounded-full text-white font-bold shadow-md hover:scale-110 transition-all relative ${
+            className={`p-2 bg-gradient-to-r from-[#FFA726] to-[#FFB300] rounded-full text-white font-bold shadow-md hover:scale-110 transition-all ${
               isLoading ? "opacity-50 cursor-not-allowed" : ""
             }`}
           >
@@ -152,18 +155,20 @@ const ProductCard = ({ product }) => {
               {added ? (
                 <motion.span
                   key="check"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.2 }}
                 >
                   <Check size={18} />
                 </motion.span>
               ) : (
                 <motion.span
                   key="plus"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.2 }}
                 >
                   <Plus size={18} />
                 </motion.span>

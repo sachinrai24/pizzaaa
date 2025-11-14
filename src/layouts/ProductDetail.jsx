@@ -17,6 +17,7 @@ import ProductList from "../components/Product";
 import ToppingsCard from "./Topping";
 import axios from "axios";
 import { useParams } from "react-router";
+import RelatedProducts from "../components/RelatedProducts";
 
 function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
@@ -24,6 +25,7 @@ function ProductDetail() {
   const [selectedCrust, setSelectedCrust] = useState("original");
   const [isFavorite, setIsFavorite] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
+  const [selectedToppings, setSelectedToppings] = useState([]);
 
   let [newproduct, setNewProduct] = useState(null);
   let [newimages, setnewimages] = useState([]);
@@ -64,6 +66,12 @@ function ProductDetail() {
     const timer = setInterval(nextSlide, 5000);
     return () => clearInterval(timer);
   }, []);
+
+  const handleToppingChange = (toppings, quantities) => {
+    setSelectedToppings(toppings);
+    setToppingQuantities(quantities);
+  };
+
   const product = {
     id: 1,
     name: "Margherita Pizza",
@@ -444,11 +452,11 @@ function ProductDetail() {
         )}
       </div>
       <div className="mt-8">
-        <ToppingsCard />
+        <ToppingsCard productId={id} />
       </div>
 
       <div className="mt-8">
-        <ProductList heading={"Most demanding"} />
+        <RelatedProducts productId={id} />
       </div>
     </div>
   );

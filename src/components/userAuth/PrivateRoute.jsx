@@ -26,7 +26,7 @@ const PrivateRoute = ({ children }) => {
   }, []);
 
   if (authorized === null) {
-    return <div className="text-center mt-10">Loading...</div>;
+    return <div className="text-center mt-10"></div>;
   }
 
   if (!authorized) {
